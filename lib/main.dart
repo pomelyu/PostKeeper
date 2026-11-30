@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -25,26 +26,40 @@ Future<void> main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  final dataDirectory = await getDatabasesPath();
-  final store = await PostKeeperDatabase.open(
-    path: p.join(dataDirectory, 'postkeeper.sqlite'),
+  const useMock = bool.fromEnvironment('USE_MOCK');
+  const placeSearch = GooglePlaceSearchRepository(
+    service: GooglePlacesService(),
   );
-  runApp(
-    PostKeeperApp(
-      postcardRepository: SqlitePostcardRepository(
-        database: store.connection,
-        imageRoot: dataDirectory,
+  if (useMock && kDebugMode) {
+    final data = MockDataStore();
+    runApp(
+      PostKeeperApp(
+        postcardRepository: MockPostcardRepository(store: data),
+        personRepository: MockPersonRepository(store: data),
+        locationRepository: MockLocationRepository(store: data),
+        placeSearchRepository: placeSearch,
       ),
-      personRepository: SqlitePersonRepository(database: store.connection),
-      locationRepository: SqliteLocationRepository(database: store.connection),
-      // postcardRepository: MockPostcardRepository(),
-      // personRepository: MockPersonRepository(),
-      onDispose: () => unawaited(store.close()),
-      placeSearchRepository: const GooglePlaceSearchRepository(
-        service: GooglePlacesService(),
+    );
+  } else {
+    final dataDirectory = await getDatabasesPath();
+    final store = await PostKeeperDatabase.open(
+      path: p.join(dataDirectory, 'postkeeper.sqlite'),
+    );
+    runApp(
+      PostKeeperApp(
+        postcardRepository: SqlitePostcardRepository(
+          database: store.connection,
+          imageRoot: dataDirectory,
+        ),
+        personRepository: SqlitePersonRepository(database: store.connection),
+        locationRepository: SqliteLocationRepository(
+          database: store.connection,
+        ),
+        onDispose: () => unawaited(store.close()),
+        placeSearchRepository: placeSearch,
       ),
-    ),
-  );
+    );
+  }
 }
 
 class PostKeeperApp extends StatefulWidget {

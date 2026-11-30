@@ -6,6 +6,7 @@ import 'package:postkeeper/domain/models/person.dart';
 import 'package:postkeeper/domain/models/postcard.dart';
 import 'package:postkeeper/enums.dart';
 
+import './location_repository.dart';
 import './person_repository.dart';
 import './postcard_repository.dart';
 import './utils.dart';
@@ -196,91 +197,126 @@ final List<Collection> mockCustomCollections = [
   Collection(id: 'custom-japan', type: CollectionType.custom, name: '日本風景', postcards: [_sent3, _received1]),
 ];
 
+class MockDataStore {
+  final Map<String, Person> people = {for (final person in [_me, _friend1, _friend2, _friend3]) person.id: person};
+  final Map<String, Location> locations = {for (final location in [_home, _kaohsiung, _taipei, _tokyo, _lisbon, _kyoto, _porto, _vancouver]) location.id: location};
+  int nextPersonId = 0;
+
+  Location saveLocation(Location location) {
+    final existing = locations[location.id];
+    if (existing != null) return existing;
+    if (location.googlePlaceId != null) {
+      for (final item in locations.values) {
+        if (item.googlePlaceId == location.googlePlaceId) return item;
+      }
+    }
+    locations[location.id] = location;
+    return location;
+  }
+
+  Postcard resolve(Postcard card) => Postcard(
+    id: card.id, orientation: card.orientation, createdAt: card.createdAt,
+    updatedAt: card.updatedAt, frontImagePath: card.frontImagePath,
+    backImagePath: card.backImagePath,
+    sender: people[card.sender.id] ?? card.sender,
+    recipient: people[card.recipient.id] ?? card.recipient,
+    sendFrom: locations[card.sendFrom.id] ?? card.sendFrom,
+    sendTo: locations[card.sendTo.id] ?? card.sendTo,
+    isFavorite: card.isFavorite, title: card.title, sentAt: card.sentAt,
+    receivedAt: card.receivedAt, notes: card.notes,
+  );
+}
+
 class MockPersonRepository implements PersonRepository {
-  final Map<String, Person> _updates = {};
-  final List<Person> _created = [];
-  final Set<String> _deleted = {};
-  int _nextId = 0;
+  MockPersonRepository({MockDataStore? store}) : store = store ?? MockDataStore();
+  final MockDataStore store;
 
   @override
   Future<Person> createPerson(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) throw ArgumentError.value(name, 'name');
-    final person = Person(id: 'mock-new-${_nextId++}', name: trimmed, locations: const []);
-    _created.add(person);
+    final person = Person(id: 'mock-new-${store.nextPersonId++}', name: trimmed, locations: const []);
+    store.people[person.id] = person;
     return person;
   }
 
   @override
   Future<DeletePersonResult> deletePerson(String id) async {
     if (id == myId) return DeletePersonResult.protected;
-    if (await getPersonById(id) == null) return DeletePersonResult.notFound;
-    if (allCards.any((card) => card.sender.id == id || card.recipient.id == id)) {
-      return DeletePersonResult.referenced;
-    }
-    _deleted.add(id);
+    if (!store.people.containsKey(id)) return DeletePersonResult.notFound;
+    if (allCards.any((card) => card.sender.id == id || card.recipient.id == id)) return DeletePersonResult.referenced;
+    store.people.remove(id);
     return DeletePersonResult.deleted;
   }
 
   @override
   Future<void> removeLocation(String id, String locationId) async {
-    final person = (await getPersonById(id))!;
-    _updates[id] = Person(
-      id: id,
-      name: person.name,
-      locations: person.locations
-          .where((item) => item.id != locationId)
-          .toList(),
-    );
+    final person = store.people[id];
+    if (person == null) throw StateError('Unknown person: $id');
+    store.people[id] = Person(id: id, name: person.name, locations: person.locations.where((item) => item.id != locationId).toList());
   }
 
   @override
   Future<void> updateName(String id, String name) async {
     if (name.trim().isEmpty) throw ArgumentError.value(name, 'name');
-    final person = (await getPersonById(id))!;
-    _updates[id] = Person(
-      id: id,
-      name: name.trim(),
-      locations: person.locations,
-    );
+    final person = store.people[id];
+    if (person == null) throw StateError('Unknown person: $id');
+    store.people[id] = Person(id: id, name: name.trim(), locations: person.locations);
   }
 
   @override
   Future<void> addLocation(String id, Location location) async {
-    final person = (await getPersonById(id))!;
-    _updates[id] = Person(
-      id: id,
-      name: person.name,
-      locations: [
-        ...person.locations,
-        if (!person.locations.any((item) => item.id == location.id)) location,
-      ],
-    );
+    final person = store.people[id];
+    if (person == null) throw StateError('Unknown person: $id');
+    final saved = store.saveLocation(location);
+    store.people[id] = Person(id: id, name: person.name, locations: [
+      ...person.locations,
+      if (!person.locations.any((item) => item.id == saved.id)) saved,
+    ]);
   }
 
   @override
-  Future<List<Person>> getAllUsers() async => [
-    for (final person in [_me, _friend1, _friend2, _friend3, ..._created])
-      if (!_deleted.contains(person.id)) _updates[person.id] ?? person,
-  ];
+  Future<List<Person>> getAllUsers() async => List.of(store.people.values);
+  @override
+  Future<Person> getMyInfo() async => store.people[myId]!;
+  @override
+  Future<Person?> getPersonById(String id) async => store.people[id];
+}
+
+class MockLocationRepository implements LocationRepository {
+  MockLocationRepository({MockDataStore? store}) : store = store ?? MockDataStore();
+  final MockDataStore store;
 
   @override
-  Future<Person> getMyInfo() async => _updates[_me.id] ?? _me;
-
+  Future<List<Location>> getAllLocations() async => store.locations.values.toList()..sort((a, b) => a.id.compareTo(b.id));
   @override
-  Future<Person?> getPersonById(String id) async {
-    for (final person in await getAllUsers()) {
-      if (person.id == id) return person;
-    }
-    return null;
+  Future<Location?> getLocationById(String id) async => store.locations[id];
+  @override
+  Future<List<Location>> getLocationsByGooglePlaceId(String googlePlaceId) async =>
+      store.locations.values.where((location) => location.googlePlaceId == googlePlaceId).toList();
+  @override
+  Future<LocationDeletionResult> deleteLocation(String id) async {
+    if (!store.locations.containsKey(id)) return const LocationDeletionResult(notFound: true);
+    final postcard = allCards.any((card) => card.sendFrom.id == id || card.sendTo.id == id);
+    final contact = store.people.values.any((person) => person.locations.any((location) => location.id == id));
+    if (postcard || contact) return LocationDeletionResult(postcard: postcard, contact: contact);
+    store.locations.remove(id);
+    return const LocationDeletionResult();
   }
 }
 
 class MockPostcardRepository implements PostcardRepository {
+  MockPostcardRepository({MockDataStore? store}) : store = store ?? MockDataStore();
+  final MockDataStore store;
+  List<Postcard> get _cards => allCards.map(store.resolve).toList();
+  Collection _resolveCollection(Collection collection) => Collection(
+    id: collection.id, type: collection.type, name: collection.name,
+    postcards: collection.postcards.map(store.resolve).toList(),
+  );
 
   @override
   Future<Postcard?> getPostcardById(String id) async {
-    for (final card in allCards) {
+    for (final card in _cards) {
       if (card.id == id) return card;
     }
     return null;
@@ -289,7 +325,7 @@ class MockPostcardRepository implements PostcardRepository {
   @override
   Future<Collection?> getCustomCollectionById(String id) async {
     for (final collection in mockCustomCollections) {
-      if (collection.id == id) return collection;
+      if (collection.id == id) return _resolveCollection(collection);
     }
     return null;
   }
@@ -297,7 +333,7 @@ class MockPostcardRepository implements PostcardRepository {
   @override
   Future<List<Postcard>> searchPostcards(String query) async {
     final term = query.trim().toLowerCase();
-    return allCards.where((card) => [
+    return _cards.where((card) => [
       card.title, card.notes, card.sender.name, card.recipient.name,
       card.sendFrom.name, card.sendFrom.address, card.sendTo.name, card.sendTo.address,
     ].any((value) => value?.toLowerCase().contains(term) ?? false)).toList();
@@ -305,24 +341,24 @@ class MockPostcardRepository implements PostcardRepository {
 
   @override
   Future<List<Collection>> getCollectionsByRegion() async {
-    final groups = groupCardsBy(allCards, (card) => CountryCode.getRegion(card.sendFrom.countryCode));
+    final groups = groupCardsBy(_cards, (card) => CountryCode.getRegion(card.sendFrom.countryCode));
     final keys = groups.keys.toList()..sort();
     return [for (final key in keys) Collection(id: key, type: CollectionType.region, name: key, postcards: groups[key]!)];
   }
 
   @override
   Future<List<Collection>> getCollectionsByYear() async {
-    final groups = groupCardsBy(allCards, (card) => card.sentAt?.year.toString() ?? '000');
+    final groups = groupCardsBy(_cards, (card) => card.sentAt?.year.toString() ?? '000');
     final keys = groups.keys.toList()..sort((a, b) => b.compareTo(a));
     return [for (final key in keys) Collection(id: key, type: CollectionType.year, name: key, postcards: groups[key]!)];
   }
 
   @override
-  Future<List<Collection>> getCustomCollections() async => List.of(mockCustomCollections);
+  Future<List<Collection>> getCustomCollections() async => mockCustomCollections.map(_resolveCollection).toList();
 
   @override
   Future<Collection> getAllPostcards() async {
-    return Collection(id: allCollectionId, type: CollectionType.system, name: "All", postcards: allCards);
+    return Collection(id: allCollectionId, type: CollectionType.system, name: "All", postcards: _cards);
   }
 
   @override
@@ -339,7 +375,7 @@ class MockPostcardRepository implements PostcardRepository {
 
   @override
   Future<Collection> getAllMySent() async {
-    final filtered = allCards
+    final filtered = _cards
       .where((card) => card.sender.id == _me.id)
       .toList();
     return Collection(id: sentCollectionId, type: CollectionType.system, name: 'My Sent', postcards: filtered);
@@ -347,7 +383,7 @@ class MockPostcardRepository implements PostcardRepository {
 
   @override
   Future<Collection> getAllMyReceived() async {
-    final filtered = allCards
+    final filtered = _cards
       .where((card) => card.recipient.id == _me.id)
       .toList();
     return Collection(id: receiveCollectionId, type: CollectionType.system, name: 'My Received', postcards: filtered);
@@ -355,7 +391,7 @@ class MockPostcardRepository implements PostcardRepository {
 
   @override
   Future<Collection> getAllFavorite() async {
-    final filtered = allCards
+    final filtered = _cards
       .where((card) => card.isFavorite)
       .toList();
     return Collection(id: favoriteCollectionId, type: CollectionType.system, name: 'Favorite', postcards: filtered);

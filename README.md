@@ -18,3 +18,7 @@ samples, guidance on mobile development, and a full API reference.
 
 # Known Issue
 - `MainView` 尚未處理非同步取得Postcard可能出現的錯誤
+
+## Mock 資料
+
+開發時可使用 `flutter run --dart-define=USE_MOCK=true` 啟動 mock 資料。此設定僅在 debug 模式生效；修改只保留在記憶體，重新啟動後重設。地點搜尋仍使用 Google Places。
