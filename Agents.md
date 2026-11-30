@@ -27,6 +27,7 @@ PostKeeper 是一個明信片收藏的手機應用。明信片由使用者拍照
 - ContacListView: 以列表的方式顯示聯絡人
 - ContactView: 顯示聯絡人資訊，可編輯名稱和對應的地址列表
 - LocationPickerView: 搜尋並選擇地圖上的位置
+- LocationListView: 顯示所有的地點
 
 詳細的頁面功能參見`docs/views.md`
 

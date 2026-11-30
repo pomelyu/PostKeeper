@@ -2178,6 +2178,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to delete contact. Please try again.'**
   String get contactDeleteError;
+
+  /// No description provided for @locationListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All locations'**
+  String get locationListTitle;
+
+  /// No description provided for @locationListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No locations yet'**
+  String get locationListEmpty;
+
+  /// No description provided for @locationListLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load locations'**
+  String get locationListLoadError;
+
+  /// No description provided for @locationListDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete location'**
+  String get locationListDelete;
+
+  /// No description provided for @locationListConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String locationListConfirm(String name);
+
+  /// No description provided for @locationListUsedPostcard.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by a postcard.'**
+  String get locationListUsedPostcard;
+
+  /// No description provided for @locationListUsedContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by a contact.'**
+  String get locationListUsedContact;
+
+  /// No description provided for @locationListDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to delete location.'**
+  String get locationListDeleteError;
 }
 
 class _AppLocalizationsDelegate

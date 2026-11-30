@@ -1068,4 +1068,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get contactDeleteError =>
       'Unable to delete contact. Please try again.';
+
+  @override
+  String get locationListTitle => 'All locations';
+
+  @override
+  String get locationListEmpty => 'No locations yet';
+
+  @override
+  String get locationListLoadError => 'Unable to load locations';
+
+  @override
+  String get locationListDelete => 'Delete location';
+
+  @override
+  String locationListConfirm(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get locationListUsedPostcard => 'Used by a postcard.';
+
+  @override
+  String get locationListUsedContact => 'Used by a contact.';
+
+  @override
+  String get locationListDeleteError => 'Unable to delete location.';
 }

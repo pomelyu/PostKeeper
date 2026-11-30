@@ -77,7 +77,21 @@ class SqlitePersonRepository implements PersonRepository {
           where: 'id = ?',
           whereArgs: [location.id],
         );
-        if (existing.isEmpty) {
+        final matchingPlace = location.googlePlaceId == null
+            ? <Map<String, Object?>>[]
+            : await txn.query(
+                'locations',
+                columns: ['id'],
+                where: 'google_place_id = ?',
+                whereArgs: [location.googlePlaceId],
+                limit: 1,
+              );
+        final locationId = existing.isNotEmpty
+            ? location.id
+            : matchingPlace.isNotEmpty
+            ? matchingPlace.single['id'] as String
+            : location.id;
+        if (existing.isEmpty && matchingPlace.isEmpty) {
           await txn.insert('locations', {
             'id': location.id,
             'google_place_id': location.googlePlaceId,
@@ -101,7 +115,7 @@ class SqlitePersonRepository implements PersonRepository {
         );
         await txn.insert('person_locations', {
           'person_id': id,
-          'location_id': location.id,
+          'location_id': locationId,
           'sort_order': links.isEmpty
               ? 0
               : (links.first['sort_order'] as int) + 1,

@@ -373,5 +373,20 @@
     }
   },
   "contactDeleteReferenced": "此聯絡人已被明信片使用，無法刪除。",
-  "contactDeleteError": "無法刪除聯絡人，請再試一次。"
+  "contactDeleteError": "無法刪除聯絡人，請再試一次。",
+  "locationListTitle": "所有地點",
+  "locationListEmpty": "目前沒有地點",
+  "locationListLoadError": "無法載入地點",
+  "locationListDelete": "刪除地點",
+  "locationListConfirm": "確定要刪除「{name}」嗎？",
+  "@locationListConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locationListUsedPostcard": "此地點已被明信片使用。",
+  "locationListUsedContact": "此地點已被聯絡人使用。",
+  "locationListDeleteError": "無法刪除地點。"
 }

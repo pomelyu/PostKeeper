@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:postkeeper/data/repositories/location_repository.dart';
+import 'package:postkeeper/data/repositories/place_search_repository.dart';
 import 'package:postkeeper/data/services/google_places_service.dart';
 
 // flutter test integration_test/google_places_test.dart -d <iOS-device-id>
@@ -9,7 +9,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Places SDK searches and selects a location', (tester) async {
-    const repository = GoogleLocationRepository(service: GooglePlacesService());
+    const repository = GooglePlaceSearchRepository(service: GooglePlacesService());
     final session = DateTime.now().microsecondsSinceEpoch.toString();
     try {
       final suggestions = await repository.search('台北車站', session);

@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:postkeeper/data/constants.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
 import 'package:postkeeper/data/repositories/sqlite_person_repository.dart';
+import 'package:postkeeper/data/repositories/sqlite_location_repository.dart';
 import 'package:postkeeper/data/repositories/sqlite_postcard_repository.dart';
 import 'package:postkeeper/data/services/database/database_schema.dart';
 import 'package:postkeeper/data/services/database/postkeeper_database.dart';
@@ -30,6 +31,35 @@ void main() {
     path: p.join(directory.path, 'postkeeper.sqlite'),
     factory: databaseFactoryFfi,
   );
+
+  test('地點刪除檢查兩種引用且 Google Place ID 唯一', () async {
+    store = await open();
+    final db = store!.connection;
+    final people = SqlitePersonRepository(database: db);
+    final locations = SqliteLocationRepository(database: db);
+    const first = Location(id: 'one', name: 'One', countryCode: 'TW', googlePlaceId: 'place');
+    const same = Location(id: 'other', name: 'Other', countryCode: 'TW', googlePlaceId: 'place');
+    await people.addLocation(myId, first);
+    await people.addLocation(myId, same);
+    expect((await people.getMyInfo()).locations.single.id, 'one');
+    await db.insert('locations', {'id': 'free', 'name': 'Free', 'created_at': 0, 'updated_at': 0});
+    await db.insert('locations', {'id': 'free2', 'name': 'Free 2', 'created_at': 0, 'updated_at': 0});
+    await expectLater(db.insert('locations', {'id': 'duplicate', 'name': 'Duplicate', 'google_place_id': 'place', 'created_at': 0, 'updated_at': 0}), throwsA(anything));
+    await db.insert('postcards', {'id': 'card', 'orientation': 'landscape', 'front_image_path': 'images/front.jpg', 'send_to_id': 'one', 'created_at': 0, 'updated_at': 0});
+    var result = await locations.deleteLocation('one');
+    expect(result.postcard, isTrue);
+    expect(result.contact, isTrue);
+    await people.removeLocation(myId, 'one');
+    result = await locations.deleteLocation('one');
+    expect(result.postcard, isTrue);
+    expect(result.contact, isFalse);
+    expect((await locations.deleteLocation('free')).deleted, isTrue);
+    expect(await locations.getLocationById('free'), isNull);
+    expect((await locations.deleteLocation('missing')).notFound, isTrue);
+    await store!.close();
+    store = await open();
+    expect((await SqliteLocationRepository(database: store!.connection).getLocationById('one')), isNotNull);
+  });
 
   test('新增聯絡人並限制刪除已被寄件人或收件人引用的聯絡人', () async {
     store = await open();

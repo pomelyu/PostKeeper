@@ -380,5 +380,20 @@
     }
   },
   "contactDeleteReferenced": "This contact is used by a postcard and cannot be deleted.",
-  "contactDeleteError": "Unable to delete contact. Please try again."
+  "contactDeleteError": "Unable to delete contact. Please try again.",
+  "locationListTitle": "All locations",
+  "locationListEmpty": "No locations yet",
+  "locationListLoadError": "Unable to load locations",
+  "locationListDelete": "Delete location",
+  "locationListConfirm": "Delete “{name}”?",
+  "@locationListConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locationListUsedPostcard": "Used by a postcard.",
+  "locationListUsedContact": "Used by a contact.",
+  "locationListDeleteError": "Unable to delete location."
 }

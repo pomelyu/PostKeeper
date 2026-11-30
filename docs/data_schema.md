@@ -40,7 +40,7 @@
 
 本機 `id` 不直接使用 Google Place ID：同一外部地點可有不同的地址紀錄，且資料可獨立於外部服務保存；地區代碼由 `CountryCode` 對照表推導，不另外儲存。
 
-`google_place_id` 不設定 `UNIQUE`，允許不同本機地址紀錄對應同一個 Google 地點。
+`google_place_id` 設定唯一索引，同一 Google 地點只能有一筆紀錄；空值可以有多筆。
 
 ## 3. `person_locations`：人物與地址關聯
 
@@ -157,7 +157,7 @@
 - `getPostcardById`、`getPersonById`、`getLocationById` 與 `getCustomCollectionById` 找不到資料時回傳 `null`，`getCustomCollectionById` 僅查詢自訂收藏夾。
 - 清單無資料時回傳空清單，系統收藏夾則回傳空成員的 `Collection`；`getMyInfo` 缺少本人資料時拋出 `StateError`，由資料庫開啟流程補建必要的本人資料。
 - `searchPostcards` 搜尋標題、備註、寄收件人物名稱、寄收件地點名稱與地址，去除查詢字串首尾空白，空查詢回傳全部，ASCII 字母不分大小寫，`%`、`_` 與反斜線視為一般文字。
-- 本機地點讀取介面為 `SavedLocationRepository`，與原有 Google Places 搜尋用的 `LocationRepository` 分開，避免把本機讀取與外部搜尋 session 混用。
+- 本機地點讀取介面為 `LocationRepository`，與原有 Google Places 搜尋用的 `PlaceSearchRepository` 分開，避免把本機讀取與外部搜尋 session 混用。
 - `SqlitePostcardRepository` 的 `imageRoot` 傳入持久化資料根目錄的絕對路徑，回傳模型中的圖片路徑為組合後的檔案路徑；圖片為 `NULL` 時映射成空字串。
 - `main()` 在 `getDatabasesPath()/postkeeper.sqlite` 開啟正式 SQLite DB，注入 `SqlitePostcardRepository` 與 `SqlitePersonRepository`，不載入或複製 Mock DB。
 

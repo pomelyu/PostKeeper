@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:postkeeper/constant.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
 import 'package:postkeeper/data/repositories/postcard_repository.dart';
-
-import 'user_panel.dart';
-
-import 'package:go_router/go_router.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/locale_controller.dart';
 import 'package:postkeeper/router.dart';
 import 'package:postkeeper/ui/core/primary_view_layout.dart';
 import 'package:provider/provider.dart';
+
+import 'user_panel.dart';
 
 class UserViewModel extends ChangeNotifier {
   UserViewModel({
@@ -93,6 +92,13 @@ class UserView extends StatelessWidget {
                       title: Text(l10n.userContacts),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.push(contactListViewURI),
+                    ),
+                    ListTile(
+                      key: const ValueKey('user-locations'),
+                      leading: const Icon(Icons.location_on_outlined),
+                      title: Text(l10n.locationListTitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(locationListViewURI),
                     ),
                   ],
                 ),

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:postkeeper/constant.dart';
-import 'package:postkeeper/data/repositories/location_repository.dart';
+import 'package:postkeeper/data/repositories/place_search_repository.dart';
 import 'package:postkeeper/domain/models/location.dart';
 import 'package:postkeeper/domain/models/place_suggestion.dart';
 class LocationPickerViewModel extends ChangeNotifier {
@@ -22,7 +22,7 @@ class LocationPickerViewModel extends ChangeNotifier {
     changeQuery(value.text, composing: composing);
   }
 
-  final LocationRepository repository;
+  final PlaceSearchRepository repository;
   Timer? _debounce;
   int _revision = 0;
   bool _disposed = false;

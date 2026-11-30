@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:postkeeper/data/repositories/location_repository.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
+import 'package:postkeeper/data/repositories/place_search_repository.dart';
 import 'package:postkeeper/data/repositories/postcard_repository.dart';
 import 'package:postkeeper/domain/models/collection.dart';
 import 'package:postkeeper/domain/models/person.dart';
@@ -11,6 +12,7 @@ import 'package:postkeeper/ui/collection_view.dart';
 import 'package:postkeeper/ui/contact_list_view/contact_list_view.dart';
 import 'package:postkeeper/ui/contact_view/contact_view.dart';
 import 'package:postkeeper/ui/keeper_view.dart';
+import 'package:postkeeper/ui/location_list_view/location_list_view.dart';
 import 'package:postkeeper/ui/location_picker_view/location_picker_view.dart';
 import 'package:postkeeper/ui/location_picker_view/location_picker_view_model.dart';
 import 'package:postkeeper/ui/main_view/main_view.dart';
@@ -25,6 +27,7 @@ const String keeperViewURI = '/keeper';
 const String mapViewURI = '/map';
 const String userViewURI = '/user';
 const String postcardViewURI = '/postcard';
+const String locationListViewURI = '/locations';
 const String locationPickerViewURI = '/location-picker';
 const String postcardEditViewURI = '/postcard/edit';
 const String collectionViewURI = '/collection';
@@ -34,6 +37,7 @@ const String contactViewURI = '/contact';
 GoRouter createAppRouter({
   required PostcardRepository postcardRepository,
   required PersonRepository personRepository,
+  required PlaceSearchRepository placeSearchRepository,
   required LocationRepository locationRepository,
 }) {
   final mainViewRoute = GoRoute(
@@ -197,13 +201,24 @@ GoRouter createAppRouter({
   final locationPickerViewRoute = GoRoute(
     path: locationPickerViewURI,
     builder: (context, state) => ChangeNotifierProvider(
-      create: (_) => LocationPickerViewModel(repository: locationRepository),
+      create: (_) => LocationPickerViewModel(repository: placeSearchRepository),
       child: Builder(
         builder: (context) => LocationPickerView(
           key: const ValueKey('location-picker-view'),
           viewModel: context.read<LocationPickerViewModel>(),
         ),
       ),
+    ),
+  );
+
+  final locationListViewRoute = GoRoute(
+    path: locationListViewURI,
+    builder: (context, state) => ChangeNotifierProvider(
+      create: (_) => LocationListViewModel(repository: locationRepository),
+      child: Builder(builder: (context) => LocationListView(
+        key: const ValueKey('location-list-view'),
+        viewModel: context.read<LocationListViewModel>(),
+      )),
     ),
   );
 
@@ -220,6 +235,7 @@ GoRouter createAppRouter({
       contactListViewRoute,
       contactViewRoute,
       locationPickerViewRoute,
+      locationListViewRoute,
     ],
   );
 }

@@ -6,6 +6,7 @@ OpenDatabaseOptions createDatabaseOptions() => OpenDatabaseOptions(
   version: databaseSchemaVersion,
   singleInstance: false,
   onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+  onOpen: (db) => db.execute('CREATE UNIQUE INDEX IF NOT EXISTS locations_google_place_unique ON locations(google_place_id)'),
   onCreate: (db, version) async {
     final batch = db.batch();
     for (final statement in databaseSchema) {

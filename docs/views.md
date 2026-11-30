@@ -16,9 +16,10 @@
 4. UserView - app的各項服務設定
    1. 顯示使用者的收藏總覽
    2. 提供個人資訊的編輯，點選後進入 ContactView
-   3. 提供備份與還原
-   4. 提供通訊錄的設定，點選進入 ContacListView
-   5. 提供 app 語言切換
+   3. 提供所有地點的管理，點選後進入 LocationListView
+   4. 提供備份與還原
+   5. 提供通訊錄的管理，點選進入 ContacListView
+   6. 提供 app 語言切換
 
 
 ## 次要介面

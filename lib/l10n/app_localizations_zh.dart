@@ -1056,6 +1056,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get contactDeleteError => '無法刪除聯絡人，請再試一次。';
+
+  @override
+  String get locationListTitle => '所有地點';
+
+  @override
+  String get locationListEmpty => '目前沒有地點';
+
+  @override
+  String get locationListLoadError => '無法載入地點';
+
+  @override
+  String get locationListDelete => '刪除地點';
+
+  @override
+  String locationListConfirm(String name) {
+    return '確定要刪除「$name」嗎？';
+  }
+
+  @override
+  String get locationListUsedPostcard => '此地點已被明信片使用。';
+
+  @override
+  String get locationListUsedContact => '此地點已被聯絡人使用。';
+
+  @override
+  String get locationListDeleteError => '無法刪除地點。';
 }
 
 /// The translations for Chinese, as used in Taiwan, using the Han script (`zh_Hant_TW`).
@@ -2109,4 +2135,30 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get contactDeleteError => '無法刪除聯絡人，請再試一次。';
+
+  @override
+  String get locationListTitle => '所有地點';
+
+  @override
+  String get locationListEmpty => '目前沒有地點';
+
+  @override
+  String get locationListLoadError => '無法載入地點';
+
+  @override
+  String get locationListDelete => '刪除地點';
+
+  @override
+  String locationListConfirm(String name) {
+    return '確定要刪除「$name」嗎？';
+  }
+
+  @override
+  String get locationListUsedPostcard => '此地點已被明信片使用。';
+
+  @override
+  String get locationListUsedContact => '此地點已被聯絡人使用。';
+
+  @override
+  String get locationListDeleteError => '無法刪除地點。';
 }

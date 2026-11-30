@@ -7,7 +7,9 @@ import 'package:path/path.dart' as p;
 import 'package:postkeeper/data/repositories/location_repository.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
+import 'package:postkeeper/data/repositories/place_search_repository.dart';
 import 'package:postkeeper/data/repositories/postcard_repository.dart';
+import 'package:postkeeper/data/repositories/sqlite_location_repository.dart';
 import 'package:postkeeper/data/repositories/sqlite_person_repository.dart';
 import 'package:postkeeper/data/repositories/sqlite_postcard_repository.dart';
 import 'package:postkeeper/data/services/database/postkeeper_database.dart';
@@ -34,10 +36,11 @@ Future<void> main() async {
         imageRoot: dataDirectory,
       ),
       personRepository: SqlitePersonRepository(database: store.connection),
+      locationRepository: SqliteLocationRepository(database: store.connection),
       // postcardRepository: MockPostcardRepository(),
       // personRepository: MockPersonRepository(),
       onDispose: () => unawaited(store.close()),
-      locationRepository: const GoogleLocationRepository(
+      placeSearchRepository: const GooglePlaceSearchRepository(
         service: GooglePlacesService(),
       ),
     ),
@@ -49,12 +52,14 @@ class PostKeeperApp extends StatefulWidget {
     super.key,
     required this.postcardRepository,
     required this.personRepository,
+    required this.placeSearchRepository,
     required this.locationRepository,
     this.onDispose,
   });
 
   final PostcardRepository postcardRepository;
   final PersonRepository personRepository;
+  final PlaceSearchRepository placeSearchRepository;
   final LocationRepository locationRepository;
   final VoidCallback? onDispose;
 
@@ -67,6 +72,7 @@ class _PostKeeperAppState extends State<PostKeeperApp> {
   late final _router = createAppRouter(
     postcardRepository: widget.postcardRepository,
     personRepository: widget.personRepository,
+    placeSearchRepository: widget.placeSearchRepository,
     locationRepository: widget.locationRepository,
   );
 

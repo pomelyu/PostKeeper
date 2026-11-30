@@ -29,7 +29,8 @@ void main() {
           imageRoot: '/unused',
         ),
         personRepository: people,
-        locationRepository: TestLocationRepository(),
+        placeSearchRepository: TestPlaceSearchRepository(),
+        locationRepository: TestLocalLocationRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -81,7 +82,8 @@ void main() {
           imageRoot: '/unused',
         ),
         personRepository: SqlitePersonRepository(database: store.connection),
-        locationRepository: TestLocationRepository(),
+        placeSearchRepository: TestPlaceSearchRepository(),
+        locationRepository: TestLocalLocationRepository(),
       ),
     );
     await tester.pumpAndSettle();

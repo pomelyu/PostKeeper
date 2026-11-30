@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:postkeeper/data/repositories/location_repository.dart';
+import 'package:postkeeper/data/repositories/place_search_repository.dart';
 import 'package:postkeeper/data/services/google_places_service.dart';
 import 'package:postkeeper/domain/models/place_suggestion.dart';
 
@@ -18,7 +18,7 @@ class _PlacesService extends GooglePlacesService {
 
 void main() {
   test('Google 選取結果保留獨立的 Place ID 欄位', () async {
-    final repository = GoogleLocationRepository(service: _PlacesService());
+    final repository = GooglePlaceSearchRepository(service: _PlacesService());
     final location = await repository.select(
       const PlaceSuggestion(
         id: 'place-123',

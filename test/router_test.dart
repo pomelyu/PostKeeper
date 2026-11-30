@@ -34,12 +34,13 @@ void main() {
   testWidgets('路由使用注入的 Repository，App 實例之間互相隔離', (tester) async {
     final postcards = _PostcardRepository();
     final people = _PersonRepository();
-    final locations = TestLocationRepository();
+    final locations = TestPlaceSearchRepository();
     await tester.pumpWidget(
       PostKeeperApp(
         postcardRepository: postcards,
         personRepository: people,
-        locationRepository: locations,
+        placeSearchRepository: locations,
+        locationRepository: TestLocalLocationRepository(),
       ),
     );
     await tester.pumpAndSettle();
@@ -69,7 +70,8 @@ void main() {
       PostKeeperApp(
         postcardRepository: otherPostcards,
         personRepository: _PersonRepository(),
-        locationRepository: TestLocationRepository(),
+        placeSearchRepository: TestPlaceSearchRepository(),
+        locationRepository: TestLocalLocationRepository(),
       ),
     );
     await tester.pumpAndSettle();
