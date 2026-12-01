@@ -264,21 +264,25 @@ class PostKeeperScaffold extends StatelessWidget {
           NavigationDestination(
             key: ValueKey('nav-main'),
             icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
             label: l10n.navHome,
           ),
           NavigationDestination(
             key: ValueKey('nav-keeper'),
             icon: Icon(Icons.collections_bookmark_outlined),
+            selectedIcon: Icon(Icons.collections_bookmark),
             label: l10n.navKeeper,
           ),
           NavigationDestination(
             key: ValueKey('nav-map'),
             icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
             label: l10n.navMap,
           ),
           NavigationDestination(
             key: ValueKey('nav-user'),
             icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
             label: l10n.navUser,
           ),
         ],
