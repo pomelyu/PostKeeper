@@ -1,7 +1,7 @@
 import 'package:path/path.dart' as p;
-import 'package:postkeeper/domain/models/location.dart';
-import 'package:postkeeper/domain/models/person.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/person.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/enums.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:postkeeper/data/models/place_suggestion.dart';
 import 'package:postkeeper/data/repositories/place_search_repository.dart';
 import 'package:postkeeper/data/services/google_places_service.dart';
-import 'package:postkeeper/domain/models/place_suggestion.dart';
 
 class _PlacesService extends GooglePlacesService {
   @override

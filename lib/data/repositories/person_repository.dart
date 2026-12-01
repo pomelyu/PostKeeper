@@ -1,5 +1,5 @@
-import 'package:postkeeper/domain/models/person.dart';
-import 'package:postkeeper/domain/models/location.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/person.dart';
 
 enum DeletePersonResult { deleted, referenced, notFound, protected }
 

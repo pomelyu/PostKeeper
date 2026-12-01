@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:postkeeper/ui/core/layout.dart';
 import 'package:intl/intl.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/enums.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
+import 'package:postkeeper/ui/core/layout.dart';
 import 'package:postkeeper/ui/style.dart';
 
 import './postcard_envelope.dart';

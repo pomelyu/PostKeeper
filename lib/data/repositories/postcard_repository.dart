@@ -1,5 +1,5 @@
-import 'package:postkeeper/domain/models/collection.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/collection.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 
 abstract interface class PostcardRepository {
   Future<Collection> getAllPostcards();

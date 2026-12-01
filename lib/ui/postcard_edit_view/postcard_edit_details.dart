@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:postkeeper/domain/models/location.dart';
-import 'package:postkeeper/domain/models/person.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/person.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/router.dart';
 import 'package:postkeeper/ui/core/layout.dart';

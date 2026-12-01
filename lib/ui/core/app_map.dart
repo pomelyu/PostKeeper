@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:postkeeper/domain/models/location.dart';
+import 'package:postkeeper/data/models/location.dart';
 
 /// Shared Google base map. This view only displays app-provided locations;
 /// panning and zooming never trigger Places searches.

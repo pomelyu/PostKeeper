@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 
 /// Groups nearby postcard positions in map pixels at the current zoom level.
 class PostcardMapCluster {

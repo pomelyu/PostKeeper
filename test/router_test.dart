@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:postkeeper/data/models/person.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
-import 'package:postkeeper/domain/models/person.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
 import 'package:postkeeper/main.dart';
 import 'package:postkeeper/router.dart';
 import 'package:postkeeper/ui/location_picker_view/location_picker_view.dart';

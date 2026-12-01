@@ -1,9 +1,9 @@
 import 'package:postkeeper/data/constants.dart';
 import 'package:postkeeper/data/country_code.dart';
-import 'package:postkeeper/domain/models/collection.dart';
-import 'package:postkeeper/domain/models/location.dart';
-import 'package:postkeeper/domain/models/person.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/collection.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/person.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/enums.dart';
 
 import './location_repository.dart';

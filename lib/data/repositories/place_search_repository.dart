@@ -1,6 +1,6 @@
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/place_suggestion.dart';
 import 'package:postkeeper/data/services/google_places_service.dart';
-import 'package:postkeeper/domain/models/location.dart';
-import 'package:postkeeper/domain/models/place_suggestion.dart';
 
 abstract interface class PlaceSearchRepository {
   Future<List<PlaceSuggestion>> search(String query, String sessionId);

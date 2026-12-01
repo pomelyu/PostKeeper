@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:postkeeper/data/models/location.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
-import 'package:postkeeper/domain/models/location.dart';
 import 'package:postkeeper/main.dart';
 
 import 'support/test_app.dart';

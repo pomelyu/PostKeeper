@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:postkeeper/data/models/collection.dart';
 import 'package:postkeeper/data/repositories/postcard_repository.dart';
-import 'package:postkeeper/domain/models/collection.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/router.dart';
 import 'package:postkeeper/ui/core/collection_list_item.dart';

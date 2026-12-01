@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:postkeeper/data/models/location.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
-import 'package:postkeeper/domain/models/location.dart';
 
 void main() {
   test('共用地點資料且依明信片及聯絡人引用限制刪除', () async {

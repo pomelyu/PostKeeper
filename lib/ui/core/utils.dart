@@ -1,5 +1,5 @@
 import 'package:postkeeper/constant.dart';
-import 'package:postkeeper/domain/models/collection.dart';
+import 'package:postkeeper/data/models/collection.dart';
 import 'package:postkeeper/enums.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/ui/core/geography_names.dart';

@@ -4,15 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:postkeeper/constant.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/person.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
-import 'package:postkeeper/domain/models/location.dart';
-import 'package:postkeeper/domain/models/person.dart';
 import 'package:postkeeper/l10n/app_localizations_en.dart';
 import 'package:postkeeper/l10n/app_localizations_zh.dart';
-import 'support/test_app.dart';
 import 'package:postkeeper/ui/core/geography_names.dart';
 import 'package:postkeeper/ui/core/postcard_grid.dart';
 import 'package:postkeeper/ui/map_view/map_view.dart';
+
+import 'support/test_app.dart';
 
 class _HomePersonRepository extends MockPersonRepository {
   _HomePersonRepository(this.home);

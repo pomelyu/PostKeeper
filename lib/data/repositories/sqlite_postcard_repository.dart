@@ -1,7 +1,7 @@
 import 'package:postkeeper/constant.dart';
 import 'package:postkeeper/data/country_code.dart';
-import 'package:postkeeper/domain/models/collection.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/collection.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/enums.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 

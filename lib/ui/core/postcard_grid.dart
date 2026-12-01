@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/ui/core/empty_postcard_state.dart';
 import 'package:postkeeper/ui/core/layout.dart';
 import 'package:postkeeper/ui/core/postcard_frame.dart';

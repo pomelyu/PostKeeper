@@ -3,13 +3,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:postkeeper/data/constants.dart';
+import 'package:postkeeper/data/models/location.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
-import 'package:postkeeper/data/repositories/sqlite_person_repository.dart';
 import 'package:postkeeper/data/repositories/sqlite_location_repository.dart';
+import 'package:postkeeper/data/repositories/sqlite_person_repository.dart';
 import 'package:postkeeper/data/repositories/sqlite_postcard_repository.dart';
 import 'package:postkeeper/data/services/database/database_schema.dart';
 import 'package:postkeeper/data/services/database/postkeeper_database.dart';
-import 'package:postkeeper/domain/models/location.dart';
 import 'package:postkeeper/ui/main_view/main_view.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 

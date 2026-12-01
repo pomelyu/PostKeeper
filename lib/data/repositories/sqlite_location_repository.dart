@@ -1,4 +1,4 @@
-import 'package:postkeeper/domain/models/location.dart';
+import 'package:postkeeper/data/models/location.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 import 'location_repository.dart';

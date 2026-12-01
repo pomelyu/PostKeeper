@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:postkeeper/constant.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/place_suggestion.dart';
 import 'package:postkeeper/data/repositories/place_search_repository.dart';
-import 'package:postkeeper/domain/models/location.dart';
-import 'package:postkeeper/domain/models/place_suggestion.dart';
 class LocationPickerViewModel extends ChangeNotifier {
   LocationPickerViewModel({required this.repository}) {
     searchController.addListener(_onSearchChanged);

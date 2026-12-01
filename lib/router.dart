@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:postkeeper/data/models/collection.dart';
+import 'package:postkeeper/data/models/person.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/data/repositories/location_repository.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
 import 'package:postkeeper/data/repositories/place_search_repository.dart';
 import 'package:postkeeper/data/repositories/postcard_repository.dart';
-import 'package:postkeeper/domain/models/collection.dart';
-import 'package:postkeeper/domain/models/person.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/ui/collection_view.dart';
 import 'package:postkeeper/ui/contact_list_view/contact_list_view.dart';

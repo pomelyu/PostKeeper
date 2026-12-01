@@ -32,12 +32,12 @@ PostKeeper 是一個明信片收藏的手機應用。明信片由使用者拍照
 詳細的頁面功能參見`docs/views.md`
 
 ## Routing
-- 任何時候主要頁面都可藉著底下的 Navigation Bar 進入
+- 在任意主要頁面都可藉著底下的 Navigation Bar 進入其他主要頁面
 - 在任何頁面，點選明信片進入該明信片的 PostcardView
 - 在任何頁面，點選收藏夾或資料夾後進入 CollectionView
 - 「新增」或是「修改」明信片進入 PostcardEditView
 - 「編輯」或是「新增」地址的進入 LocationPickerView
-- PostcardEditView 按下「取消」或是「儲存」回到進入前的頁面
+- PostcardEditView 按下「返回」或是「儲存」回到進入前的頁面
 - 所有次要頁面按下「返回」回到進入前的頁面
 
 # 資料夾與程式架構
@@ -49,11 +49,11 @@ docs/
 assets/             # UI 的資源
 lib/
     data/
-        models/         # 專案內使用的資料格式
-        repositories/   # 提供資料操作的 API
-        servies/        # 連結資料庫或是外部服務
-        constants.dart  # data 專用的 dummy 常數
-        contry_code.dart    # 查詢與標準化國家代碼
+        models/             # 專案內使用的資料格式
+        repositories/       # 提供資料操作的 API
+        services/           # 連結資料庫或是外部服務
+        constants.dart      # data 專用的 dummy 常數
+        country_code.dart   # 查詢與標準化國家代碼
     ui/
         core/           # 可共用的 widget
         style.dart      # app 跨 view 的 style 設定    
@@ -63,7 +63,7 @@ lib/
     locale_controller.dart  # 介面語言更新通知
     router.dart         # 設定 view 的 route 和 URI
 ```
-- 每個 View 都會拆成 stateless 的 View 和管理狀態的 ViewModel
+- 如果一個 View 具有狀態，必須被拆成 stateless 的 View 和管理狀態的 ViewModel
 
 # UI 設計
 以鼠尾草綠與奶油紙色為基底，結合手帳文具、旅行明信片和白虎角色的溫暖收藏介面。參考`docs/ui_design.md`

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:postkeeper/domain/models/location.dart';
+import 'package:postkeeper/data/models/location.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/ui/core/layout.dart';
 import 'package:postkeeper/ui/core/location_card.dart';

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:postkeeper/constant.dart';
+import 'package:postkeeper/data/models/location.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
-import 'package:postkeeper/domain/models/location.dart';
 import 'package:postkeeper/ui/contact_list_view/contact_list_view.dart';
 import 'package:postkeeper/ui/contact_view/contact_view.dart';
 

@@ -1,4 +1,4 @@
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 
 Map<String, List<Postcard>> groupCardsBy(
   Iterable<Postcard> cards,

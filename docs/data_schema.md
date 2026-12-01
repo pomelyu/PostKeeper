@@ -38,9 +38,9 @@
 
 經緯度須以 `CHECK` 保證同時存在或同時為 `NULL`，並限制有效範圍；國家代碼須為兩個大寫英文字母或 `NULL`。
 
-本機 `id` 不直接使用 Google Place ID：同一外部地點可有不同的地址紀錄，且資料可獨立於外部服務保存；地區代碼由 `CountryCode` 對照表推導，不另外儲存。
+本機地點使用獨立的 `id`，與 Google Place ID 分開儲存；目前從 Google 選取地點時，本機 `id` 以 `google:<Google Place ID>` 產生。地區代碼由 `CountryCode` 對照表推導，不另外儲存。
 
-`google_place_id` 設定唯一索引，同一 Google 地點只能有一筆紀錄；空值可以有多筆。
+`google_place_id` 設定唯一索引，相同且非空的 Google Place ID 在本機只能對應一筆地點紀錄；新增聯絡人地址時，若已有相同的 Google Place ID，則重用該紀錄。沒有 Google Place ID 的地點仍可獨立建立，空值可以有多筆。不同 Place ID 是否代表同一實際地點，不由此唯一約束判定。
 
 ## 3. `person_locations`：人物與地址關聯
 
@@ -173,7 +173,7 @@ flutter test test/data/database/database_schema_test.dart
 
 - 資料庫不存在時建立六張表；每次 `PostKeeperDatabase.open()` 以 `INSERT OR IGNORE` 確保 `persons` 中存在 `myId`，已存在的姓名與時間戳不會被覆蓋。
 - 初始本人名稱為空字串、地址為空清單，其餘人物、地點、明信片與自訂收藏夾皆為空，不加入範例資料。
-- 首頁的 `getLatestSent()` 與 `getLatestReceived()` 在無資料時回傳 `null`，現有 `PostcardSummary` 與 `PostcardEnvelope` 會顯示空白收藏插圖，不提供明信片詳情入口。
+- 首頁的 `getLatestSent()` 與 `getLatestReceived()` 在無資料時回傳 `null`，現有 `PostcardSummary` 與 `PostcardEnvelope` 會顯示空收藏文字，不提供明信片詳情入口。
 - 系統收藏夾仍回傳有效的 `Collection` 與空成員清單，收藏夾入口及新增明信片入口可繼續使用。
 - 既有資料庫會直接沿用；此初始化流程不刪除既有資料，也不將既有開發資料自動清空。
 

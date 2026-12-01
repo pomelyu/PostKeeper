@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:postkeeper/domain/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/enums.dart';
 import 'package:postkeeper/ui/style.dart';
 

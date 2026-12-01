@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:postkeeper/constant.dart';
-import 'package:postkeeper/domain/models/collection.dart';
+import 'package:postkeeper/data/models/collection.dart';
 import 'package:postkeeper/enums.dart';
 import 'package:postkeeper/l10n/app_localizations_en.dart';
 import 'package:postkeeper/l10n/app_localizations_zh.dart';

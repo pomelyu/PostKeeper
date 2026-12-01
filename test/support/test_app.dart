@@ -1,8 +1,8 @@
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/place_suggestion.dart';
 import 'package:postkeeper/data/repositories/location_repository.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
 import 'package:postkeeper/data/repositories/place_search_repository.dart';
-import 'package:postkeeper/domain/models/location.dart';
-import 'package:postkeeper/domain/models/place_suggestion.dart';
 import 'package:postkeeper/main.dart';
 
 PostKeeperApp createTestApp() => PostKeeperApp(

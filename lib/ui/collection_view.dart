@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:postkeeper/domain/models/collection.dart';
+import 'package:postkeeper/data/models/collection.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/ui/core/postcard_grid.dart';
 import 'package:postkeeper/ui/core/secondary_view_layout.dart';

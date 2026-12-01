@@ -1,4 +1,4 @@
-import 'package:postkeeper/domain/models/location.dart';
+import 'package:postkeeper/data/models/location.dart';
 
 class LocationDeletionResult {
   const LocationDeletionResult({

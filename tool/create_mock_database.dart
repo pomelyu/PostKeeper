@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:postkeeper/data/constants.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/person.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
 import 'package:postkeeper/data/services/database/database_schema.dart';
-import 'package:postkeeper/domain/models/location.dart';
-import 'package:postkeeper/domain/models/person.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// Run from the project root:

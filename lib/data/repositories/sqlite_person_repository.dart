@@ -1,8 +1,7 @@
 import 'package:postkeeper/constant.dart';
-import 'package:postkeeper/domain/models/person.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/person.dart';
 import 'package:sqflite_common/sqlite_api.dart';
-
-import 'package:postkeeper/domain/models/location.dart';
 
 import 'person_repository.dart';
 import 'sqlite_model_reader.dart';
