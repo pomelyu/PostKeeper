@@ -101,6 +101,7 @@ ThemeData buildAppTheme() {
   );
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'NotoSansTC',
     colorScheme: scheme,
     scaffoldBackgroundColor: backgroundColor,
     textTheme: const TextTheme(

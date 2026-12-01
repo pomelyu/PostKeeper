@@ -77,6 +77,12 @@ flutter:
   assets:
     - assets/postcard/
     - assets/illustrations/
+    - assets/fonts/OFL.txt
+
+  fonts:
+    - family: NotoSansTC
+      fonts:
+        - asset: assets/fonts/NotoSansTC-Variable.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
