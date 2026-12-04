@@ -12,7 +12,9 @@ import 'package:postkeeper/ui/core/utils.dart';
 import 'package:postkeeper/ui/style.dart';
 
 class KeeperViewModel extends ChangeNotifier {
-  KeeperViewModel({required this.repository});
+  KeeperViewModel({required this.repository, this.collectionChanges}) {
+    collectionChanges?.addListener(refreshCollections);
+  }
 
   final PostcardRepository repository;
   int selectedTab = 0;
@@ -20,22 +22,32 @@ class KeeperViewModel extends ChangeNotifier {
   List<Collection> regions = [];
   List<Collection> years = [];
   List<Collection> collections = [];
+  final Listenable? collectionChanges;
   bool _disposed = false;
+  int _collectionsRequest = 0;
 
   Future<void> initialize() async {
     final results = await Future.wait([
       repository.getCollectionsByRegion(),
       repository.getCollectionsByYear(),
-      repository.getCustomCollections(),
     ]);
-    final favorites = await repository.getAllFavorite();
-    final received = await repository.getAllMyReceived();
-    final sent = await repository.getAllMySent();
     if (_disposed) return;
     regions = results[0];
     years = results[1];
-    collections = [favorites, received, sent, ...results[2]];
+    await refreshCollections();
+    if (_disposed) return;
     loading = false;
+    notifyListeners();
+  }
+
+  Future<void> refreshCollections() async {
+    final request = ++_collectionsRequest;
+    final favorites = await repository.getAllFavorite();
+    final received = await repository.getAllMyReceived();
+    final sent = await repository.getAllMySent();
+    final custom = await repository.getCustomCollections();
+    if (_disposed || request != _collectionsRequest) return;
+    collections = [favorites, received, sent, ...custom];
     notifyListeners();
   }
 
@@ -47,6 +59,7 @@ class KeeperViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    collectionChanges?.removeListener(refreshCollections);
     super.dispose();
   }
 }

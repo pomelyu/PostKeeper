@@ -8,9 +8,11 @@ class PostcardActions extends StatelessWidget {
     super.key,
     required this.postcard,
     required this.onEdit,
+    required this.onFavorite,
   });
   final Postcard postcard;
   final VoidCallback onEdit;
+  final VoidCallback? onFavorite;
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -20,7 +22,7 @@ class PostcardActions extends StatelessWidget {
         IconButton(
           key: const ValueKey('postcard-favorite-button'),
           tooltip: l10n.keeperFavorite,
-          onPressed: null,
+          onPressed: onFavorite,
           icon: Icon(
             postcard.isFavorite ? Icons.favorite : Icons.favorite_border,
           ),

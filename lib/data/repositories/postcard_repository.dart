@@ -14,6 +14,8 @@ abstract interface class PostcardRepository {
   Future<Collection> getAllMyReceived();
   Future<Collection> getAllFavorite();
 
+  Future<void> setFavorite(String id, bool isFavorite);
+
   Future<Postcard?> getPostcardById(String id);
   Future<Collection?> getCustomCollectionById(String id);
   Future<List<Postcard>> searchPostcards(String query);

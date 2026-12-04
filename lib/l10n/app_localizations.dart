@@ -493,6 +493,12 @@ abstract class AppLocalizations {
   /// **'Collections'**
   String get keeperCollections;
 
+  /// No description provided for @favoriteSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save favorite. Please try again.'**
+  String get favoriteSaveError;
+
   /// No description provided for @keeperFavorite.
   ///
   /// In en, this message translates to:

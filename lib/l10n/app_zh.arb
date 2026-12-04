@@ -65,6 +65,7 @@
   "keeperRegion": "地區",
   "keeperYear": "年份",
   "keeperCollections": "收藏夾",
+  "favoriteSaveError": "無法儲存最愛狀態，請再試一次。",
   "keeperFavorite": "我的最愛",
   "keeperReceived": "我收到的",
   "keeperSent": "我寄出的",

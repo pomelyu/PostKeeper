@@ -32,6 +32,42 @@ void main() {
     factory: databaseFactoryFfi,
   );
 
+  test('最愛狀態可切換並持久保存', () async {
+    store = await open();
+    await store!.connection.insert('postcards', {
+      'id': 'favorite-test',
+      'orientation': 'landscape',
+      'front_image_path': 'images/front.jpg',
+      'created_at': 0,
+      'updated_at': 0,
+    });
+    var repository = SqlitePostcardRepository(
+      database: store!.connection,
+      imageRoot: directory.path,
+    );
+    await repository.setFavorite('favorite-test', true);
+    expect(
+      (await repository.getAllFavorite()).postcards.single.id,
+      'favorite-test',
+    );
+    await store!.close();
+    store = await open();
+    repository = SqlitePostcardRepository(
+      database: store!.connection,
+      imageRoot: directory.path,
+    );
+    expect(
+      (await repository.getPostcardById('favorite-test'))!.isFavorite,
+      isTrue,
+    );
+    await repository.setFavorite('favorite-test', false);
+    expect((await repository.getAllFavorite()).postcards, isEmpty);
+    await expectLater(
+      repository.setFavorite('missing', true),
+      throwsStateError,
+    );
+  });
+
   test('地點刪除檢查兩種引用且 Google Place ID 唯一', () async {
     store = await open();
     final db = store!.connection;

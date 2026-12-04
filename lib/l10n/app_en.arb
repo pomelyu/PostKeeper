@@ -65,6 +65,7 @@
   "keeperRegion": "Region",
   "keeperYear": "Year",
   "keeperCollections": "Collections",
+  "favoriteSaveError": "Unable to save favorite. Please try again.",
   "keeperFavorite": "Favorites",
   "keeperReceived": "Received",
   "keeperSent": "Sent",

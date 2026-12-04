@@ -208,6 +208,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keeperCollections => 'Collections';
 
   @override
+  String get favoriteSaveError => 'Unable to save favorite. Please try again.';
+
+  @override
   String get keeperFavorite => 'Favorites';
 
   @override

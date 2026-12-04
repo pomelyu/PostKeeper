@@ -92,6 +92,17 @@ class SqlitePostcardRepository implements PostcardRepository {
   }
 
   @override
+  Future<void> setFavorite(String id, bool isFavorite) async {
+    final count = await database.update(
+      'postcards',
+      {'is_favorite': isFavorite ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (count == 0) throw StateError('Postcard not found: $id');
+  }
+
+  @override
   Future<Postcard?> getPostcardById(String id) async =>
       (await _read(where: 'id = ?', args: [id])).firstOrNull;
 

@@ -205,6 +205,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keeperCollections => '收藏夾';
 
   @override
+  String get favoriteSaveError => '無法儲存最愛狀態，請再試一次。';
+
+  @override
   String get keeperFavorite => '我的最愛';
 
   @override
@@ -1282,6 +1285,9 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get keeperCollections => '收藏夾';
+
+  @override
+  String get favoriteSaveError => '無法儲存最愛狀態，請再試一次。';
 
   @override
   String get keeperFavorite => '我的最愛';

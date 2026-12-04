@@ -201,6 +201,7 @@ class MockDataStore {
   final Map<String, Person> people = {for (final person in [_me, _friend1, _friend2, _friend3]) person.id: person};
   final Map<String, Location> locations = {for (final location in [_home, _kaohsiung, _taipei, _tokyo, _lisbon, _kyoto, _porto, _vancouver]) location.id: location};
   int nextPersonId = 0;
+  final Map<String, bool> favorites = {};
 
   Location saveLocation(Location location) {
     final existing = locations[location.id];
@@ -222,7 +223,7 @@ class MockDataStore {
     recipient: people[card.recipient.id] ?? card.recipient,
     sendFrom: locations[card.sendFrom.id] ?? card.sendFrom,
     sendTo: locations[card.sendTo.id] ?? card.sendTo,
-    isFavorite: card.isFavorite, title: card.title, sentAt: card.sentAt,
+    isFavorite: favorites[card.id] ?? card.isFavorite, title: card.title, sentAt: card.sentAt,
     receivedAt: card.receivedAt, notes: card.notes,
   );
 }
@@ -313,6 +314,12 @@ class MockPostcardRepository implements PostcardRepository {
     id: collection.id, type: collection.type, name: collection.name,
     postcards: collection.postcards.map(store.resolve).toList(),
   );
+
+  @override
+  Future<void> setFavorite(String id, bool isFavorite) async {
+    if (!allCards.any((card) => card.id == id)) throw StateError('Postcard not found: $id');
+    store.favorites[id] = isFavorite;
+  }
 
   @override
   Future<Postcard?> getPostcardById(String id) async {

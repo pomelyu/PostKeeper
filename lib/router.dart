@@ -40,6 +40,7 @@ GoRouter createAppRouter({
   required PlaceSearchRepository placeSearchRepository,
   required LocationRepository locationRepository,
 }) {
+  final collectionChanges = ValueNotifier<int>(0);
   final mainViewRoute = GoRoute(
     path: mainViewURI,
     builder: (context, state) {
@@ -62,8 +63,10 @@ GoRouter createAppRouter({
     path: keeperViewURI,
     builder: (context, state) {
       return ChangeNotifierProvider(
-        create: (_) =>
-            KeeperViewModel(repository: postcardRepository)..initialize(),
+        create: (_) => KeeperViewModel(
+          repository: postcardRepository,
+          collectionChanges: collectionChanges,
+        )..initialize(),
         child: Builder(
           builder: (context) {
             return KeeperView(
@@ -122,7 +125,11 @@ GoRouter createAppRouter({
       final postcard = state.extra as Postcard;
 
       return ChangeNotifierProvider(
-        create: (_) => PostcardViewModel(postcard: postcard),
+        create: (_) => PostcardViewModel(
+          postcard,
+          repository: postcardRepository,
+          onChanged: () => collectionChanges.value++,
+        )..initialize(),
         child: Builder(
           builder: (context) {
             return PostcardView(
@@ -165,6 +172,8 @@ GoRouter createAppRouter({
       return CollectionView(
         key: const ValueKey('collection-view'),
         collection: collection,
+        repository: postcardRepository,
+        collectionChanges: collectionChanges,
       );
     },
   );
