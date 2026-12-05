@@ -38,6 +38,7 @@ Future<void> main() async {
         personRepository: MockPersonRepository(store: data),
         locationRepository: MockLocationRepository(store: data),
         placeSearchRepository: placeSearch,
+        onDispose: data.dispose,
       ),
     );
   } else {

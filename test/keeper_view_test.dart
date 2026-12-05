@@ -64,7 +64,7 @@ void main() {
       await tester.pumpAndSettle();
       final collection = tester
           .widget<CollectionView>(find.byKey(const ValueKey('collection-view')))
-          .collection;
+          .viewModel.collection;
       expect(collection, same(source));
       expect(collection.id, id);
       expect(collection.postcards, isNotEmpty);

@@ -259,6 +259,48 @@ abstract class AppLocalizations {
   /// **'Details'**
   String get postcardEditDetailsStep;
 
+  /// No description provided for @postcardEditAddSenderAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sender\'s address'**
+  String get postcardEditAddSenderAddressTitle;
+
+  /// No description provided for @postcardEditAddRecipientAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add recipient\'s address'**
+  String get postcardEditAddRecipientAddressTitle;
+
+  /// No description provided for @postcardEditAddAddressMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{location}” to the addresses for “{name}”?'**
+  String postcardEditAddAddressMessage(String name, String location);
+
+  /// No description provided for @postcardEditAddressNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get postcardEditAddressNo;
+
+  /// No description provided for @postcardEditAddressYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get postcardEditAddressYes;
+
+  /// No description provided for @postcardEditAmbiguousPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple contacts have this name. Select a contact from the list.'**
+  String get postcardEditAmbiguousPerson;
+
+  /// No description provided for @postcardEditSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save the postcard. Please try again.'**
+  String get postcardEditSaveError;
+
   /// No description provided for @postcardEditSave.
   ///
   /// In en, this message translates to:

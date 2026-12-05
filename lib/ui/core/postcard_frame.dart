@@ -35,6 +35,7 @@ class PostcardFrame extends StatelessWidget {
         },
         child: Image(
           image: postcard!.getFrontImageSource(),
+          errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
           width: double.infinity,
           height: double.infinity,
           fit: fit,

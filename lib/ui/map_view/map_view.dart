@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:postkeeper/constant.dart';
 import 'package:postkeeper/data/country_code.dart';
 import 'package:postkeeper/data/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard_change_event.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
 import 'package:postkeeper/data/repositories/postcard_repository.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
@@ -16,9 +18,12 @@ import 'map_filter.dart';
 import 'map_region.dart';
 
 class MapViewModel extends ChangeNotifier {
-  MapViewModel({required this.repository, this.personRepository});
+  MapViewModel({required this.repository, this.personRepository, this.postcardChanges}) {
+    postcardChanges?.addListener(_onPostcardChanged);
+  }
 
   final PostcardRepository repository;
+  final ValueListenable<PostcardChangeEvent?>? postcardChanges;
   final PersonRepository? personRepository;
   LatLng _homeCenter = defaultMapCenter;
   LatLng get homeCenter => _homeCenter;
@@ -29,6 +34,8 @@ class MapViewModel extends ChangeNotifier {
   LatLngBounds? _visibleBounds;
   bool _freeBrowse = false;
   int _cameraRequest = 0;
+  int _loadRevision = 0;
+  bool _pendingRefocus = false;
 
   String? get countryCode => _countryCode;
   bool get freeBrowse => _freeBrowse;
@@ -74,22 +81,36 @@ class MapViewModel extends ChangeNotifier {
         location.longitude!.abs() <= 180;
   }
 
+  void _onPostcardChanged() {
+    final event = postcardChanges?.value;
+    if (event == null) return;
+    if (event.containsAny({PostcardChange.created, PostcardChange.location})) {
+      _refreshPostcards(refocus: true);
+    } else if (event.containsAny({PostcardChange.content, PostcardChange.person, PostcardChange.date})) {
+      _refreshPostcards();
+    }
+  }
+
   Future<void> initialize() async {
-    final collection = await repository.getAllPostcards();
     final person = await personRepository?.getMyInfo();
-    final home = person == null || person.locations.isEmpty
-        ? null
-        : person.locations.first;
+    final home = person == null || person.locations.isEmpty ? null : person.locations.first;
     final latitude = home?.latitude;
     final longitude = home?.longitude;
-    if (latitude != null && longitude != null &&
-        latitude.isFinite && longitude.isFinite &&
+    if (latitude != null && longitude != null && latitude.isFinite && longitude.isFinite &&
         latitude.abs() <= 90 && longitude.abs() <= 180) {
       _homeCenter = LatLng(latitude, longitude);
     }
-    if (_disposed) return;
+    await _refreshPostcards(refocus: true);
+  }
+
+  Future<void> _refreshPostcards({bool refocus = false}) async {
+    _pendingRefocus = _pendingRefocus || refocus;
+    final revision = ++_loadRevision;
+    final collection = await repository.getAllPostcards();
+    if (_disposed || revision != _loadRevision) return;
     _postcards = collection.postcards.where(_hasCoordinates).toList();
-    _cameraRequest++;
+    if (_pendingRefocus) _cameraRequest++;
+    _pendingRefocus = false;
     notifyListeners();
   }
 
@@ -148,6 +169,7 @@ class MapViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    postcardChanges?.removeListener(_onPostcardChanged);
     super.dispose();
   }
 }

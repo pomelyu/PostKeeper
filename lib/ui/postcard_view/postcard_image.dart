@@ -40,6 +40,7 @@ class PostcardImage extends StatelessWidget {
         ),
         child: Image(
           image: showBack ? postcard.getBackImageSource() : postcard.getFrontImageSource(),
+          errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
           key: ValueKey(
             showBack ? 'postcard-back-image' : 'postcard-front-image',
           ),

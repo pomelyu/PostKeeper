@@ -1,7 +1,11 @@
 import 'package:postkeeper/constant.dart';
 import 'package:postkeeper/data/country_code.dart';
 import 'package:postkeeper/data/models/collection.dart';
+import 'package:postkeeper/data/models/location.dart';
+import 'package:postkeeper/data/models/person.dart';
 import 'package:postkeeper/data/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard_draft.dart';
+import 'package:postkeeper/data/services/postcard_image_service.dart';
 import 'package:postkeeper/enums.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
@@ -19,6 +23,109 @@ class SqlitePostcardRepository implements PostcardRepository {
 
   /// Persistent data directory; SQLite only contains paths relative to it.
   final String imageRoot;
+
+  @override
+  Future<Postcard> savePostcard(PostcardDraft draft) async {
+    final id = draft.id ?? postcardId();
+    final images = PostcardImageService(imageRoot);
+    final created = <String>[];
+    String? front;
+    String? back;
+    var committed = false;
+    try {
+      if (draft.frontImage != null) {
+        front = await images.write(id, draft.frontImage!);
+        created.add(front);
+      }
+      if (draft.backImage != null) {
+        back = await images.write(id, draft.backImage!);
+        created.add(back);
+      }
+      final oldPaths = await database.transaction((txn) async {
+        final rows = await txn.query('postcards', where: 'id = ?', whereArgs: [id]);
+        if (draft.id != null && rows.isEmpty) throw StateError('Postcard not found: $id');
+        final old = rows.isEmpty ? null : rows.single;
+        final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+        Future<String?> locationId(Location? location) async {
+          if (location == null || location.id == dummyLocationId) return null;
+          final byId = await txn.query('locations', columns: ['id'], where: 'id = ?', whereArgs: [location.id]);
+          if (byId.isNotEmpty) return location.id;
+          if (location.googlePlaceId != null) {
+            final byPlace = await txn.query('locations', columns: ['id'], where: 'google_place_id = ?', whereArgs: [location.googlePlaceId]);
+            if (byPlace.isNotEmpty) return byPlace.first['id'] as String;
+          }
+          await txn.insert('locations', {
+            'id': location.id, 'google_place_id': location.googlePlaceId,
+            'name': location.name, 'country_code': location.countryCode.isEmpty ? null : location.countryCode,
+            'address': location.address, 'latitude': location.latitude, 'longitude': location.longitude,
+            'created_at': now, 'updated_at': now,
+          });
+          return location.id;
+        }
+        Future<String?> personId(Person? person, String name) async {
+          if (person != null && person.id != dummyPersonId) return person.id;
+          final trimmed = name.trim();
+          if (trimmed.isEmpty) return null;
+          final newId = postcardId();
+          await txn.insert('persons', {'id': newId, 'name': trimmed, 'created_at': now, 'updated_at': now});
+          return newId;
+        }
+        final senderId = await personId(draft.sender, draft.senderName);
+        final recipientId = await personId(draft.recipient, draft.recipientName);
+        final fromId = await locationId(draft.sendFrom);
+        final toId = await locationId(draft.sendTo);
+        Future<void> addAddress(String? personId, String? locationId) async {
+          if (personId == null || locationId == null) return;
+          final existing = await txn.query('person_locations', where: 'person_id = ? AND location_id = ?', whereArgs: [personId, locationId]);
+          if (existing.isNotEmpty) return;
+          final rows = await txn.query('person_locations', where: 'person_id = ?', whereArgs: [personId], orderBy: 'sort_order DESC', limit: 1);
+          await txn.insert('person_locations', {'person_id': personId, 'location_id': locationId, 'sort_order': rows.isEmpty ? 0 : (rows.first['sort_order'] as int) + 1});
+          await txn.update('persons', {'updated_at': now}, where: 'id = ?', whereArgs: [personId]);
+        }
+        if (draft.addSenderLocation) await addAddress(senderId, fromId);
+        if (draft.addRecipientLocation) await addAddress(recipientId, toId);
+        String? date(DateTime? value) => value == null ? null :
+            '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+        final values = <String, Object?>{
+          'orientation': draft.orientation.name,
+          'title': draft.title.trim().isEmpty ? null : draft.title.trim(),
+          'notes': draft.notes,
+          'sender_id': senderId,
+          'recipient_id': recipientId,
+          'send_from_id': fromId,
+          'send_to_id': toId,
+          'sent_at': date(draft.sentAt), 'received_at': date(draft.receivedAt),
+          'front_image_path': front ?? (draft.removeFrontImage ? null : old?['front_image_path']),
+          'back_image_path': back ?? (draft.removeBackImage ? null : old?['back_image_path']),
+          'updated_at': now,
+        };
+        if (old == null) {
+          await txn.insert('postcards', {'id': id, 'created_at': now, ...values});
+        } else {
+          await txn.update('postcards', values, where: 'id = ?', whereArgs: [id]);
+        }
+        return <String>[
+          if ((front != null || draft.removeFrontImage) && old?['front_image_path'] != null) old!['front_image_path'] as String,
+          if ((back != null || draft.removeBackImage) && old?['back_image_path'] != null) old!['back_image_path'] as String,
+        ];
+      });
+      committed = true;
+      for (final path in oldPaths.toSet()) {
+        final stillUsed = await database.query('postcards', columns: ['id'], where: 'front_image_path = ? OR back_image_path = ?', whereArgs: [path, path], limit: 1);
+        if (stillUsed.isEmpty) {
+          try { await images.delete(path); } catch (_) { /* Cleanup can be retried later. */ }
+        }
+      }
+    } catch (_) {
+      if (!committed) {
+        for (final path in created) {
+          try { await images.delete(path); } catch (_) { /* Preserve the original failure. */ }
+        }
+      }
+      rethrow;
+    }
+    return (await getPostcardById(id))!;
+  }
 
   Future<List<Postcard>> _read({
     String? where,

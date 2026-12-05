@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:postkeeper/data/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard_change_event.dart';
 import 'package:postkeeper/data/repositories/postcard_repository.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/router.dart';
@@ -19,7 +20,7 @@ class PostcardViewModel extends ChangeNotifier {
   });
   Postcard _postcard;
   final PostcardRepository repository;
-  final VoidCallback onChanged;
+  final ValueChanged<PostcardChangeEvent> onChanged;
   bool saving = false;
   bool _disposed = false;
 
@@ -35,14 +36,19 @@ class PostcardViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updatePostcard(Postcard postcard) {
+    _postcard = postcard;
+    notifyListeners();
+  }
+
   Future<void> toggleFavorite() async {
     if (saving) return;
     saving = true;
     notifyListeners();
     try {
       await repository.setFavorite(_postcard.id, !_postcard.isFavorite);
+      onChanged(PostcardChangeEvent(postcardId: _postcard.id, changes: {PostcardChange.favorite}));
       final current = await repository.getPostcardById(_postcard.id);
-      onChanged();
       if (!_disposed && current != null) _postcard = current;
     } finally {
       if (!_disposed) {
@@ -87,8 +93,10 @@ class PostcardView extends StatelessWidget {
             children: [
               PostcardActions(
                 postcard: postcard,
-                onEdit: () =>
-                    context.push(postcardEditViewURI, extra: postcard),
+                onEdit: () async {
+                  final updated = await context.push<Postcard>(postcardEditViewURI, extra: postcard);
+                  if (context.mounted && updated != null) viewModel.updatePostcard(updated);
+                },
                 onFavorite: viewModel.saving
                     ? null
                     : () async {

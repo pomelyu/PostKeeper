@@ -85,7 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('postcard-edit-details')), findsOneWidget);
     final editModel = tester.widget<PostcardEditView>(editFinder).viewModel;
-    expect(tester.widget<TextButton>(find.byKey(const ValueKey('postcard-edit-action'))).onPressed, isNull);
+    expect(tester.widget<TextButton>(find.byKey(const ValueKey('postcard-edit-action'))).onPressed, isNotNull);
     await tester.enterText(find.byKey(const ValueKey('postcard-edit-title')), 'Draft title');
     await tester.enterText(find.byKey(const ValueKey('postcard-edit-sender')), 'Draft person');
     await tester.pumpAndSettle();

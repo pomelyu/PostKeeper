@@ -26,6 +26,16 @@
   "postcardEditDetailsTitle": "Postcard Details",
   "postcardEditImagesStep": "Images",
   "postcardEditDetailsStep": "Details",
+  "postcardEditAddSenderAddressTitle": "Add sender's address",
+  "postcardEditAddRecipientAddressTitle": "Add recipient's address",
+  "postcardEditAddAddressMessage": "Add “{location}” to the addresses for “{name}”?",
+  "@postcardEditAddAddressMessage": {
+    "placeholders": { "name": { "type": "String" }, "location": { "type": "String" } }
+  },
+  "postcardEditAddressNo": "Not now",
+  "postcardEditAddressYes": "Add",
+  "postcardEditAmbiguousPerson": "Multiple contacts have this name. Select a contact from the list.",
+  "postcardEditSaveError": "Unable to save the postcard. Please try again.",
   "postcardEditSave": "Save",
   "postcardEditReplaceImage": "Replace image",
   "postcardEditReplaceImageMessage": "This side already has an image. Replace it with the selected image?",

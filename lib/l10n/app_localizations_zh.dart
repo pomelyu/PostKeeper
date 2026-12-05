@@ -88,6 +88,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get postcardEditDetailsStep => '資料';
 
   @override
+  String get postcardEditAddSenderAddressTitle => '加入寄件人地址';
+
+  @override
+  String get postcardEditAddRecipientAddressTitle => '加入收件人地址';
+
+  @override
+  String postcardEditAddAddressMessage(String name, String location) {
+    return '要將「$location」加入「$name」的地址列表嗎？';
+  }
+
+  @override
+  String get postcardEditAddressNo => '不加入';
+
+  @override
+  String get postcardEditAddressYes => '加入';
+
+  @override
+  String get postcardEditAmbiguousPerson => '有多位聯絡人使用此姓名，請從列表選擇。';
+
+  @override
+  String get postcardEditSaveError => '無法儲存明信片，請再試一次。';
+
+  @override
   String get postcardEditSave => '儲存';
 
   @override

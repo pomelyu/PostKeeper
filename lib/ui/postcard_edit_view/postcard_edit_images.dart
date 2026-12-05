@@ -101,6 +101,7 @@ class PostcardEditImages extends StatelessWidget {
                           ),
                           child: Image(
                             image: imageSource,
+                            errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
                             key: ValueKey(
                               hasImage
                                   ? (showBack

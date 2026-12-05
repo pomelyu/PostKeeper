@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/painting.dart';
 import 'package:postkeeper/data/constants.dart';
 import 'package:postkeeper/enums.dart';
@@ -58,14 +60,18 @@ class Postcard {
   /// Empty paths represent sides without a user image.
   ImageProvider getFrontImageSource() {
     if (frontImagePath.isNotEmpty) {
-      return AssetImage(frontImagePath);
+      return frontImagePath.startsWith('assets/')
+          ? AssetImage(frontImagePath)
+          : FileImage(File(frontImagePath));
     }
     return getDefaultFrontImageSource(orientation);
   }
 
   ImageProvider getBackImageSource() {
     if (backImagePath.isNotEmpty) {
-      return AssetImage(backImagePath);
+      return backImagePath.startsWith('assets/')
+          ? AssetImage(backImagePath)
+          : FileImage(File(backImagePath));
     }
     return getDefaultBackImageSource(orientation);
   }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:postkeeper/data/models/collection.dart';
 import 'package:postkeeper/data/models/person.dart';
 import 'package:postkeeper/data/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard_change_event.dart';
 import 'package:postkeeper/data/repositories/location_repository.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
 import 'package:postkeeper/data/repositories/place_search_repository.dart';
@@ -40,13 +41,13 @@ GoRouter createAppRouter({
   required PlaceSearchRepository placeSearchRepository,
   required LocationRepository locationRepository,
 }) {
-  final collectionChanges = ValueNotifier<int>(0);
+  final postcardChanges = ValueNotifier<PostcardChangeEvent?>(null);
   final mainViewRoute = GoRoute(
     path: mainViewURI,
     builder: (context, state) {
       return ChangeNotifierProvider(
         create: (_) =>
-            MainViewModel(repository: postcardRepository)..initialize(),
+            MainViewModel(repository: postcardRepository, postcardChanges: postcardChanges)..initialize(),
         child: Builder(
           builder: (context) {
             return MainView(
@@ -65,7 +66,7 @@ GoRouter createAppRouter({
       return ChangeNotifierProvider(
         create: (_) => KeeperViewModel(
           repository: postcardRepository,
-          collectionChanges: collectionChanges,
+          postcardChanges: postcardChanges,
         )..initialize(),
         child: Builder(
           builder: (context) {
@@ -86,6 +87,7 @@ GoRouter createAppRouter({
         create: (_) => MapViewModel(
           repository: postcardRepository,
           personRepository: personRepository,
+          postcardChanges: postcardChanges,
         )..initialize(),
         child: Builder(
           builder: (context) {
@@ -128,7 +130,7 @@ GoRouter createAppRouter({
         create: (_) => PostcardViewModel(
           postcard,
           repository: postcardRepository,
-          onChanged: () => collectionChanges.value++,
+          onChanged: (event) => postcardChanges.value = event,
         )..initialize(),
         child: Builder(
           builder: (context) {
@@ -152,6 +154,7 @@ GoRouter createAppRouter({
           repository: postcardRepository,
           personRepository: personRepository,
           postcard: postcard,
+          onChanged: (event) => postcardChanges.value = event,
         ),
         child: Builder(
           builder: (context) {
@@ -169,11 +172,16 @@ GoRouter createAppRouter({
     path: collectionViewURI,
     builder: (context, state) {
       final collection = state.extra as Collection;
-      return CollectionView(
-        key: const ValueKey('collection-view'),
-        collection: collection,
-        repository: postcardRepository,
-        collectionChanges: collectionChanges,
+      return ChangeNotifierProvider(
+        create: (_) => CollectionViewModel(
+          collection: collection,
+          repository: postcardRepository,
+          postcardChanges: postcardChanges,
+        )..refresh(),
+        child: Builder(builder: (context) => CollectionView(
+          key: const ValueKey('collection-view'),
+          viewModel: context.read<CollectionViewModel>(),
+        )),
       );
     },
   );

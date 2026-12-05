@@ -74,6 +74,7 @@ class _PostcardPreviewState extends State<PostcardPreview> {
                 child: Center(
                   child: Image(
                     image: _showBack ? widget.backImageSource : widget.frontImageSource,
+                    errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
                     key: _imageKey,
                     fit: BoxFit.contain,
                   ),

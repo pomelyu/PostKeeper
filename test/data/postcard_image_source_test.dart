@@ -29,6 +29,18 @@ void main() {
     );
   });
 
+  test('舊 mock 圖片路徑仍使用 asset 來源', () async {
+    final original = (await MockPostcardRepository().getAllPostcards()).postcards.first;
+    final card = Postcard(
+      id: original.id, orientation: original.orientation,
+      createdAt: original.createdAt, updatedAt: original.updatedAt,
+      frontImagePath: 'assets/postcard/landscape_front.jp2', backImagePath: '',
+      sender: original.sender, recipient: original.recipient,
+      sendFrom: original.sendFrom, sendTo: original.sendTo, isFavorite: false,
+    );
+    expect(card.getFrontImageSource(), isA<AssetImage>());
+  });
+
   test('明信片有圖片路徑時回傳其圖片來源', () async {
     final original =
         (await MockPostcardRepository().getAllPostcards()).postcards.first;
@@ -37,8 +49,8 @@ void main() {
       orientation: original.orientation,
       createdAt: original.createdAt,
       updatedAt: original.updatedAt,
-      frontImagePath: 'assets/front.jpg',
-      backImagePath: 'assets/back.jpg',
+      frontImagePath: '/images/front.jpg',
+      backImagePath: '/images/back.jpg',
       sender: original.sender,
       recipient: original.recipient,
       sendFrom: original.sendFrom,
@@ -46,12 +58,12 @@ void main() {
       isFavorite: original.isFavorite,
     );
     expect(
-      (card.getFrontImageSource() as AssetImage).assetName,
-      'assets/front.jpg',
+      (card.getFrontImageSource() as FileImage).file.path,
+      '/images/front.jpg',
     );
     expect(
-      (card.getBackImageSource() as AssetImage).assetName,
-      'assets/back.jpg',
+      (card.getBackImageSource() as FileImage).file.path,
+      '/images/back.jpg',
     );
     expect(
       original.getFrontImageSource(),

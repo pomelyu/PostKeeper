@@ -26,6 +26,16 @@
   "postcardEditDetailsTitle": "明信片資料",
   "postcardEditImagesStep": "圖片",
   "postcardEditDetailsStep": "資料",
+  "postcardEditAddSenderAddressTitle": "加入寄件人地址",
+  "postcardEditAddRecipientAddressTitle": "加入收件人地址",
+  "postcardEditAddAddressMessage": "要將「{location}」加入「{name}」的地址列表嗎？",
+  "@postcardEditAddAddressMessage": {
+    "placeholders": { "name": { "type": "String" }, "location": { "type": "String" } }
+  },
+  "postcardEditAddressNo": "不加入",
+  "postcardEditAddressYes": "加入",
+  "postcardEditAmbiguousPerson": "有多位聯絡人使用此姓名，請從列表選擇。",
+  "postcardEditSaveError": "無法儲存明信片，請再試一次。",
   "postcardEditSave": "儲存",
   "postcardEditReplaceImage": "取代圖片",
   "postcardEditReplaceImageMessage": "已有圖片，是否以選取的新圖片取代？",

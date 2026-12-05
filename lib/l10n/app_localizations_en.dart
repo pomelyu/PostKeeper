@@ -89,6 +89,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postcardEditDetailsStep => 'Details';
 
   @override
+  String get postcardEditAddSenderAddressTitle => 'Add sender\'s address';
+
+  @override
+  String get postcardEditAddRecipientAddressTitle => 'Add recipient\'s address';
+
+  @override
+  String postcardEditAddAddressMessage(String name, String location) {
+    return 'Add “$location” to the addresses for “$name”?';
+  }
+
+  @override
+  String get postcardEditAddressNo => 'Not now';
+
+  @override
+  String get postcardEditAddressYes => 'Add';
+
+  @override
+  String get postcardEditAmbiguousPerson =>
+      'Multiple contacts have this name. Select a contact from the list.';
+
+  @override
+  String get postcardEditSaveError =>
+      'Unable to save the postcard. Please try again.';
+
+  @override
   String get postcardEditSave => 'Save';
 
   @override

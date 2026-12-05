@@ -1,7 +1,9 @@
 import 'package:postkeeper/data/models/collection.dart';
 import 'package:postkeeper/data/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard_draft.dart';
 
 abstract interface class PostcardRepository {
+  Future<Postcard> savePostcard(PostcardDraft draft);
   Future<Collection> getAllPostcards();
   Future<List<Collection>> getCollectionsByRegion();
   Future<List<Collection>> getCollectionsByYear();

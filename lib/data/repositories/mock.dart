@@ -1,9 +1,14 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
 import 'package:postkeeper/data/constants.dart';
 import 'package:postkeeper/data/country_code.dart';
 import 'package:postkeeper/data/models/collection.dart';
 import 'package:postkeeper/data/models/location.dart';
 import 'package:postkeeper/data/models/person.dart';
 import 'package:postkeeper/data/models/postcard.dart';
+import 'package:postkeeper/data/models/postcard_draft.dart';
+import 'package:postkeeper/data/services/postcard_image_service.dart';
 import 'package:postkeeper/enums.dart';
 
 import './location_repository.dart';
@@ -198,6 +203,13 @@ final List<Collection> mockCustomCollections = [
 ];
 
 class MockDataStore {
+  Map<String, Postcard>? _cards;
+  Map<String, Postcard> get cards => _cards ??= {for (final card in allCards) card.id: card};
+  Directory? _imageDirectory;
+  Directory get imageDirectory => _imageDirectory ??= Directory.systemTemp.createTempSync('postkeeper_mock_');
+  void dispose() {
+    if (_imageDirectory?.existsSync() == true) _imageDirectory!.deleteSync(recursive: true);
+  }
   final Map<String, Person> people = {for (final person in [_me, _friend1, _friend2, _friend3]) person.id: person};
   final Map<String, Location> locations = {for (final location in [_home, _kaohsiung, _taipei, _tokyo, _lisbon, _kyoto, _porto, _vancouver]) location.id: location};
   int nextPersonId = 0;
@@ -245,7 +257,7 @@ class MockPersonRepository implements PersonRepository {
   Future<DeletePersonResult> deletePerson(String id) async {
     if (id == myId) return DeletePersonResult.protected;
     if (!store.people.containsKey(id)) return DeletePersonResult.notFound;
-    if (allCards.any((card) => card.sender.id == id || card.recipient.id == id)) return DeletePersonResult.referenced;
+    if (store.cards.values.any((card) => card.sender.id == id || card.recipient.id == id)) return DeletePersonResult.referenced;
     store.people.remove(id);
     return DeletePersonResult.deleted;
   }
@@ -298,7 +310,7 @@ class MockLocationRepository implements LocationRepository {
   @override
   Future<LocationDeletionResult> deleteLocation(String id) async {
     if (!store.locations.containsKey(id)) return const LocationDeletionResult(notFound: true);
-    final postcard = allCards.any((card) => card.sendFrom.id == id || card.sendTo.id == id);
+    final postcard = store.cards.values.any((card) => card.sendFrom.id == id || card.sendTo.id == id);
     final contact = store.people.values.any((person) => person.locations.any((location) => location.id == id));
     if (postcard || contact) return LocationDeletionResult(postcard: postcard, contact: contact);
     store.locations.remove(id);
@@ -309,15 +321,84 @@ class MockLocationRepository implements LocationRepository {
 class MockPostcardRepository implements PostcardRepository {
   MockPostcardRepository({MockDataStore? store}) : store = store ?? MockDataStore();
   final MockDataStore store;
-  List<Postcard> get _cards => allCards.map(store.resolve).toList();
+  List<Postcard> get _cards => store.cards.values.map(store.resolve).toList()..sort((a, b) {
+    if (a.sentAt == null && b.sentAt == null) return 0;
+    if (a.sentAt == null) return -1;
+    if (b.sentAt == null) return 1;
+    return a.sentAt!.compareTo(b.sentAt!);
+  });
   Collection _resolveCollection(Collection collection) => Collection(
     id: collection.id, type: collection.type, name: collection.name,
-    postcards: collection.postcards.map(store.resolve).toList(),
+    postcards: collection.postcards.map((card) => store.resolve(store.cards[card.id] ?? card)).toList(),
   );
 
   @override
+  Future<Postcard> savePostcard(PostcardDraft draft) async {
+    final id = draft.id ?? postcardId();
+    final old = store.cards[id];
+    if (draft.id != null && old == null) throw StateError('Postcard not found: $id');
+    final root = store.imageDirectory.path;
+    final images = PostcardImageService(root);
+    final created = <String>[];
+    String? front;
+    String? back;
+    var committed = false;
+    try {
+      if (draft.frontImage != null) { front = await images.write(id, draft.frontImage!); created.add(front); }
+      if (draft.backImage != null) { back = await images.write(id, draft.backImage!); created.add(back); }
+      final now = DateTime.now().toUtc();
+      Person resolvePerson(Person? existing, String name) {
+        if (existing != null && existing.id != dummyPersonId) {
+          final found = store.people[existing.id];
+          if (found == null) throw StateError('Unknown person: ${existing.id}');
+          return found;
+        }
+        if (name.trim().isEmpty) return dummyPerson;
+        return Person(id: postcardId(), name: name.trim(), locations: const []);
+      }
+      final sender = resolvePerson(draft.sender, draft.senderName);
+      final recipient = resolvePerson(draft.recipient, draft.recipientName);
+      final from = draft.sendFrom == null || draft.sendFrom!.id == dummyLocationId ? dummyLocation : store.saveLocation(draft.sendFrom!);
+      final to = draft.sendTo == null || draft.sendTo!.id == dummyLocationId ? dummyLocation : store.saveLocation(draft.sendTo!);
+      void savePerson(Person person, Location location, bool addLocation) {
+        if (person.id == dummyPersonId) return;
+        final current = store.people[person.id] ?? person;
+        final locations = current.locations;
+        store.people[person.id] = Person(id: current.id, name: current.name, locations: [
+          ...locations,
+          if (addLocation && location.id != dummyLocationId && !locations.any((item) => item.id == location.id)) location,
+        ]);
+      }
+      savePerson(sender, from, draft.addSenderLocation);
+      savePerson(recipient, to, draft.addRecipientLocation);
+      final card = Postcard(
+        id: id, orientation: draft.orientation, createdAt: old?.createdAt ?? now, updatedAt: now,
+        frontImagePath: front != null ? p.joinAll([root, ...front.split('/')]) : draft.removeFrontImage ? '' : old?.frontImagePath ?? '',
+        backImagePath: back != null ? p.joinAll([root, ...back.split('/')]) : draft.removeBackImage ? '' : old?.backImagePath ?? '',
+        sender: sender, recipient: recipient,
+        sendFrom: from, sendTo: to,
+        sentAt: draft.sentAt, receivedAt: draft.receivedAt,
+        isFavorite: store.favorites[id] ?? old?.isFavorite ?? false,
+        title: draft.title.trim().isEmpty ? null : draft.title.trim(), notes: draft.notes,
+      );
+      store.cards[id] = card;
+      committed = true;
+      for (final path in [if (front != null || draft.removeFrontImage) old?.frontImagePath, if (back != null || draft.removeBackImage) old?.backImagePath]) {
+        if (path != null && p.isWithin(root, path)) {
+          final stillUsed = store.cards.values.any((item) => item.frontImagePath == path || item.backImagePath == path);
+          if (!stillUsed) { try { await images.delete(p.relative(path, from: root).split(p.separator).join('/')); } catch (_) {} }
+        }
+      }
+      return store.resolve(card);
+    } catch (_) {
+      if (!committed) { for (final path in created) { try { await images.delete(path); } catch (_) {} } }
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> setFavorite(String id, bool isFavorite) async {
-    if (!allCards.any((card) => card.id == id)) throw StateError('Postcard not found: $id');
+    if (!store.cards.values.any((card) => card.id == id)) throw StateError('Postcard not found: $id');
     store.favorites[id] = isFavorite;
   }
 
@@ -370,14 +451,14 @@ class MockPostcardRepository implements PostcardRepository {
 
   @override
   Future<Postcard?> getLatestSent() async {
-    final collection = await getAllMySent();
-    return collection.postcards.isEmpty ? null : collection.postcards.last;
+    final cards = _cards.where((card) => card.sender.id == myId && card.sentAt != null).toList()..sort((a, b) => b.sentAt!.compareTo(a.sentAt!));
+    return cards.firstOrNull;
   }
 
   @override
   Future<Postcard?> getLatestReceived() async {
-    final collection = await getAllMyReceived();
-    return collection.postcards.isEmpty ? null : collection.postcards.last;
+    final cards = _cards.where((card) => card.recipient.id == myId && card.receivedAt != null).toList()..sort((a, b) => b.receivedAt!.compareTo(a.receivedAt!));
+    return cards.firstOrNull;
   }
 
   @override
