@@ -46,7 +46,7 @@ void main() {
       final postcard = tester.widget<PostcardSummary>(cardFinder).postcard;
       await tester.runAsync(
         () => precacheImage(
-          AssetImage(postcard!.frontImagePath),
+          postcard!.getFrontImageSource(),
           tester.element(cardFinder),
         ),
       );

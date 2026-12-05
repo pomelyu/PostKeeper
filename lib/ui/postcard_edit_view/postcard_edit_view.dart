@@ -7,6 +7,7 @@ import 'package:postkeeper/data/models/person.dart';
 import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/data/repositories/person_repository.dart';
 import 'package:postkeeper/data/repositories/postcard_repository.dart';
+import 'package:postkeeper/enums.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/ui/core/layout.dart';
 import 'package:postkeeper/ui/core/secondary_view_layout.dart';
@@ -46,6 +47,9 @@ class PostcardEditViewModel extends ChangeNotifier {
        sendTo = postcard?.sendTo;
 
   final Future<XFile?> Function(ImageSource) pickImage;
+  PostcardOrientation get orientation =>
+      postcard?.orientation ?? PostcardOrientation.landscape;
+
   Uint8List? frontImage;
   Uint8List? backImage;
   bool importingImage = false;
@@ -247,6 +251,7 @@ class PostcardEditView extends StatelessWidget {
                     ? PostcardEditDetails(viewModel: viewModel)
                     : PostcardEditImages(
                         postcard: viewModel.postcard,
+                        orientation: viewModel.orientation,
                         showBack: viewModel.showBack,
                         onSideSelected: viewModel.selectSide,
                         image: viewModel.showBack

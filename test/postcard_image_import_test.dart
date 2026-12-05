@@ -35,6 +35,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('postcard-edit-gallery')));
     await tester.pumpAndSettle();
+    expect(model.frontImage, bytes);
+    await tester.tap(find.byKey(const ValueKey('postcard-edit-gallery')));
+    await tester.pumpAndSettle();
     expect(
       find.byKey(const ValueKey('postcard-edit-replace-dialog')),
       findsOneWidget,
@@ -43,18 +46,18 @@ void main() {
       find.byKey(const ValueKey('postcard-edit-replace-cancel')),
     );
     await tester.pumpAndSettle();
-    expect(model.frontImage, isNull);
+    expect(model.frontImage, bytes);
     await tester.tap(find.byKey(const ValueKey('postcard-edit-back-tab')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('postcard-edit-camera')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const ValueKey('postcard-edit-replace-confirm')),
-    );
-    await tester.pumpAndSettle();
     expect(model.backImage, bytes);
-    expect(model.frontImage, isNull);
-    expect(sources, [ImageSource.gallery, ImageSource.camera]);
+    expect(model.frontImage, bytes);
+    expect(sources, [
+      ImageSource.gallery,
+      ImageSource.gallery,
+      ImageSource.camera,
+    ]);
     selection = null;
     await tester.tap(find.byKey(const ValueKey('postcard-edit-gallery')));
     await tester.pumpAndSettle();

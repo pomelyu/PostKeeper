@@ -37,7 +37,7 @@ void main() {
         .postcard;
     await tester.runAsync(
       () => precacheImage(
-        AssetImage(receivedPostcard!.frontImagePath),
+        receivedPostcard!.getFrontImageSource(),
         tester.element(cardFinder),
       ),
     );

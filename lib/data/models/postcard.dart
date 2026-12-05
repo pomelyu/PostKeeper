@@ -1,3 +1,5 @@
+import 'package:flutter/painting.dart';
+import 'package:postkeeper/data/constants.dart';
 import 'package:postkeeper/enums.dart';
 
 import './location.dart';
@@ -42,4 +44,29 @@ class Postcard {
 
   final String notes;
   final bool isFavorite;
+
+  static AssetImage getDefaultFrontImageSource(PostcardOrientation orientation) =>
+      AssetImage(orientation == PostcardOrientation.landscape
+          ? dummyCardLandscapeFront
+          : dummyCardPortraitFront);
+
+  static AssetImage getDefaultBackImageSource(PostcardOrientation orientation) =>
+      AssetImage(orientation == PostcardOrientation.landscape
+          ? dummyCardLandscapeBack
+          : dummyCardPortraitBack);
+
+  /// Empty paths represent sides without a user image.
+  ImageProvider getFrontImageSource() {
+    if (frontImagePath.isNotEmpty) {
+      return AssetImage(frontImagePath);
+    }
+    return getDefaultFrontImageSource(orientation);
+  }
+
+  ImageProvider getBackImageSource() {
+    if (backImagePath.isNotEmpty) {
+      return AssetImage(backImagePath);
+    }
+    return getDefaultBackImageSource(orientation);
+  }
 }

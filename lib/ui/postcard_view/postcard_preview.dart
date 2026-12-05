@@ -3,20 +3,20 @@ import 'package:flutter/material.dart';
 class PostcardPreview extends StatefulWidget {
   const PostcardPreview({
     super.key,
-    required this.frontImagePath,
-    required this.backImagePath,
+    required this.frontImageSource,
+    required this.backImageSource,
     required this.rotate,
     this.showBack = false,
   });
-  final String frontImagePath;
-  final String backImagePath;
+  final ImageProvider frontImageSource;
+  final ImageProvider backImageSource;
   final bool rotate;
   final bool showBack;
 
   static Future<void> open(
     BuildContext context, {
-    required String frontImagePath,
-    required String backImagePath,
+    required ImageProvider frontImageSource,
+    required ImageProvider backImageSource,
     required bool rotate,
     required bool showBack,
   }) => showGeneralDialog<void>(
@@ -24,8 +24,8 @@ class PostcardPreview extends StatefulWidget {
     barrierColor: Colors.black.withValues(alpha: 0.75),
     barrierDismissible: false,
     pageBuilder: (context, _, _) => PostcardPreview(
-      frontImagePath: frontImagePath,
-      backImagePath: backImagePath,
+      frontImageSource: frontImageSource,
+      backImageSource: backImageSource,
       rotate: rotate,
       showBack: showBack,
     ),
@@ -72,8 +72,8 @@ class _PostcardPreviewState extends State<PostcardPreview> {
               child: RotatedBox(
                 quarterTurns: widget.rotate ? 1 : 0,
                 child: Center(
-                  child: Image.asset(
-                    _showBack ? widget.backImagePath : widget.frontImagePath,
+                  child: Image(
+                    image: _showBack ? widget.backImageSource : widget.frontImageSource,
                     key: _imageKey,
                     fit: BoxFit.contain,
                   ),

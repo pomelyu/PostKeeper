@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:postkeeper/data/models/postcard.dart';
+import 'package:postkeeper/enums.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/ui/style.dart';
 
@@ -9,6 +10,7 @@ class PostcardEditImages extends StatelessWidget {
   const PostcardEditImages({
     super.key,
     required this.postcard,
+    required this.orientation,
     required this.showBack,
     required this.onSideSelected,
     required this.image,
@@ -17,6 +19,7 @@ class PostcardEditImages extends StatelessWidget {
     required this.onGallery,
   });
 
+  final PostcardOrientation orientation;
   final Uint8List? image;
   final bool importing;
   final VoidCallback onCamera;
@@ -26,77 +29,84 @@ class PostcardEditImages extends StatelessWidget {
   final ValueChanged<bool> onSideSelected;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      PostcardEditSideSelector(
-        showBack: showBack,
-        onSideSelected: onSideSelected,
-      ),
-      Flexible(
-        flex: 2,
-        child: Align(
-          alignment: Alignment.bottomRight,
-          child: Image.asset(
-            'assets/illustrations/illustration-tiger-camera.png',
-            fit: BoxFit.contain,
-            excludeFromSemantics: true,
+  Widget build(BuildContext context) {
+    final imagePath = showBack
+        ? postcard?.backImagePath
+        : postcard?.frontImagePath;
+    final hasImage = imagePath?.isNotEmpty == true;
+    final imageSource = hasImage
+        ? (showBack ? postcard!.getBackImageSource() : postcard!.getFrontImageSource())
+        : showBack
+        ? Postcard.getDefaultBackImageSource(orientation)
+        : Postcard.getDefaultFrontImageSource(orientation);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PostcardEditSideSelector(
+          showBack: showBack,
+          onSideSelected: onSideSelected,
+        ),
+        Flexible(
+          flex: 2,
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: Image.asset(
+              'assets/illustrations/illustration-tiger-camera.png',
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
           ),
         ),
-      ),
-      Expanded(
-        flex: 12,
-        child: Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: selectionColor,
-            borderRadius: BorderRadius.circular(cardRadius),
-            border: Border.all(color: borderColor),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(sectionSpacing),
-                  child: image != null
-                      ? Image.memory(
-                          image!,
-                          key: ValueKey(
-                            showBack
-                                ? 'postcard-edit-back-image'
-                                : 'postcard-edit-front-image',
+        Expanded(
+          flex: 12,
+          child: Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: selectionColor,
+              borderRadius: BorderRadius.circular(cardRadius),
+              border: Border.all(color: borderColor),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(sectionSpacing),
+                    child: image != null
+                        ? Image.memory(
+                            image!,
+                            key: ValueKey(
+                              showBack
+                                  ? 'postcard-edit-back-image'
+                                  : 'postcard-edit-front-image',
+                            ),
+                            fit: BoxFit.contain,
+                          )
+                        : Image(
+                            image: imageSource,
+                            key: ValueKey(
+                              hasImage
+                                  ? (showBack
+                                        ? 'postcard-edit-back-image'
+                                        : 'postcard-edit-front-image')
+                                  : 'postcard-edit-empty-image',
+                            ),
+                            fit: BoxFit.contain,
                           ),
-                          fit: BoxFit.contain,
-                        )
-                      : postcard == null
-                      ? const SizedBox.expand(
-                          key: ValueKey('postcard-edit-empty-image'),
-                        )
-                      : Image.asset(
-                          showBack
-                              ? postcard!.backImagePath
-                              : postcard!.frontImagePath,
-                          key: ValueKey(
-                            showBack
-                                ? 'postcard-edit-back-image'
-                                : 'postcard-edit-front-image',
-                          ),
-                          fit: BoxFit.contain,
-                        ),
+                  ),
                 ),
-              ),
-              PostcardEditImportActions(
-                onCamera: importing ? null : onCamera,
-                onGallery: importing ? null : onGallery,
-              ),
-            ],
+                PostcardEditImportActions(
+                  onCamera: importing ? null : onCamera,
+                  onGallery: importing ? null : onGallery,
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      Spacer(flex: 1),
-    ],
-  );
+        Spacer(flex: 1),
+      ],
+    );
+  }
 }
 
 class PostcardEditSideSelector extends StatelessWidget {

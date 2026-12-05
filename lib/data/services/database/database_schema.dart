@@ -1,12 +1,48 @@
 import 'package:sqflite_common/sqlite_api.dart';
 
-const databaseSchemaVersion = 1;
+const databaseSchemaVersion = 2;
 
 OpenDatabaseOptions createDatabaseOptions() => OpenDatabaseOptions(
   version: databaseSchemaVersion,
   singleInstance: false,
   onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
   onOpen: (db) => db.execute('CREATE UNIQUE INDEX IF NOT EXISTS locations_google_place_unique ON locations(google_place_id)'),
+  onUpgrade: (db, oldVersion, newVersion) async {
+    if (oldVersion < 2) {
+      // Preserve links before dropping the parent table with foreign keys enabled.
+      await db.execute(
+        'CREATE TEMP TABLE postcard_links_backup AS SELECT * FROM collection_postcards',
+      );
+      await db.execute('DROP TABLE collection_postcards');
+      await db.execute(
+        databaseSchema
+            .firstWhere((sql) => sql.startsWith('CREATE TABLE postcards ('))
+            .replaceFirst(
+              'CREATE TABLE postcards',
+              'CREATE TABLE postcards_new',
+            ),
+      );
+      await db.execute('INSERT INTO postcards_new SELECT * FROM postcards');
+      await db.execute('DROP TABLE postcards');
+      await db.execute('ALTER TABLE postcards_new RENAME TO postcards');
+      await db.execute(
+        databaseSchema.firstWhere(
+          (sql) => sql.startsWith('CREATE TABLE collection_postcards ('),
+        ),
+      );
+      await db.execute(
+        'INSERT INTO collection_postcards SELECT * FROM postcard_links_backup',
+      );
+      await db.execute('DROP TABLE postcard_links_backup');
+      for (final sql in databaseSchema.where(
+        (sql) =>
+            sql.startsWith('CREATE INDEX postcards_') ||
+            sql.startsWith('CREATE INDEX collection_postcards_'),
+      )) {
+        await db.execute(sql);
+      }
+    }
+  },
   onCreate: (db, version) async {
     final batch = db.batch();
     for (final statement in databaseSchema) {
@@ -16,7 +52,7 @@ OpenDatabaseOptions createDatabaseOptions() => OpenDatabaseOptions(
   },
 );
 
-/// SQLite schema version 1; kept in sync with docs/data_schema.md.
+/// SQLite schema version 2; kept in sync with docs/data_schema.md.
 const databaseSchema = <String>[
   '''CREATE TABLE persons (
     id TEXT NOT NULL PRIMARY KEY,
@@ -63,8 +99,7 @@ const databaseSchema = <String>[
     notes TEXT NOT NULL DEFAULT '',
     is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
     created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    CHECK (front_image_path IS NOT NULL OR back_image_path IS NOT NULL)
+    updated_at INTEGER NOT NULL
   )''',
   '''CREATE TABLE collections (
     id TEXT NOT NULL PRIMARY KEY,

@@ -91,7 +91,7 @@ void main() {
     expect(await db.query('collections'), hasLength(1));
   });
 
-  test('拒絕無效的明信片外鍵、方向、布林值、日期格式與缺圖資料', () async {
+  test('拒絕無效的明信片外鍵、方向、布林值、日期格式與空白圖片路徑', () async {
     for (final change in <Map<String, Object?>>[
       {'sender_id': 'missing'},
       {'recipient_id': 'missing'},
@@ -101,7 +101,6 @@ void main() {
       {'is_favorite': 2},
       {'sent_at': '2026/01/01'},
       {'received_at': '2026/01/01'},
-      {'front_image_path': null, 'back_image_path': null},
       {'front_image_path': ''},
     ]) {
       await expectLater(
@@ -110,6 +109,16 @@ void main() {
         reason: '$change',
       );
     }
+  });
+
+  test('明信片可沒有正反面圖片', () async {
+    await db.update('postcards', {
+      'front_image_path': null,
+      'back_image_path': null,
+    });
+    final row = (await db.query('postcards')).single;
+    expect(row['front_image_path'], isNull);
+    expect(row['back_image_path'], isNull);
   });
 
   test('拒絕錯誤國家格式、不成對或超出範圍的經緯度', () async {

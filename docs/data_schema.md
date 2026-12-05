@@ -74,7 +74,7 @@
 | `created_at` | `INTEGER / UTC epoch ms` | 明信片加入收藏的時間。 |
 | `updated_at` | `INTEGER / UTC epoch ms` | 明信片資料或照片最後更新的時間。 |
 
-`orientation` 與 `is_favorite` 須設定對應的 `CHECK` 約束；兩面照片可個別缺少，但已儲存的明信片須至少有一個非空圖片路徑，以 `CHECK` 約束。
+`orientation` 與 `is_favorite` 須設定對應的 `CHECK` 約束；正反面照片可個別或同時缺少；缺少時儲存 `NULL`，並顯示對應方向與面的預設圖片。
 
 人物與地點外鍵採 `ON DELETE RESTRICT`，避免刪除聯絡人或地址時破壞既有明信片；若地址已被明信片引用，修改人物地址時建立新地點並替換 `person_locations` 關聯，保留明信片原有地點。
 
@@ -179,11 +179,11 @@ flutter test test/data/database/database_schema_test.dart
 
 ## 產生 Mock 資料庫
 
-在專案根目錄執行以下指令，將目前 `mock.dart` 的資料轉成 SQLite，並將圖片複製為獨立檔案：
+在專案根目錄執行以下指令，將目前 `mock.dart` 的資料轉成 SQLite：
 
 ```bash
 dart run tool/create_mock_database.dart
 ```
 
-預設輸出為 `tmp/mock_database/postkeeper.sqlite` 與 `tmp/mock_database/images/`，資料庫只儲存圖片相對路徑；
+預設輸出為 `tmp/mock_database/postkeeper.sqlite`。目前 mock 明信片沒有自訂圖片，圖片欄位為 `NULL`，由畫面顯示預設 asset。
 ```

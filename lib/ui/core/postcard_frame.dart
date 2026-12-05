@@ -33,8 +33,8 @@ class PostcardFrame extends StatelessWidget {
         onTap: () {
           context.push(postcardViewURI, extra: postcard);
         },
-        child: Image.asset(
-          postcard!.frontImagePath,
+        child: Image(
+          image: postcard!.getFrontImageSource(),
           width: double.infinity,
           height: double.infinity,
           fit: fit,

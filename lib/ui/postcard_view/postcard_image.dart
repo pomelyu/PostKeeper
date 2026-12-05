@@ -19,8 +19,8 @@ class PostcardImage extends StatelessWidget {
       key: const ValueKey('postcard-image-preview'),
       onTap: () => PostcardPreview.open(
         context,
-        frontImagePath: postcard.frontImagePath,
-        backImagePath: postcard.backImagePath,
+        frontImageSource: postcard.getFrontImageSource(),
+        backImageSource: postcard.getBackImageSource(),
         showBack: showBack,
         rotate: postcard.orientation == PostcardOrientation.landscape,
       ),
@@ -38,8 +38,8 @@ class PostcardImage extends StatelessWidget {
             ),
           ],
         ),
-        child: Image.asset(
-          showBack ? postcard.backImagePath : postcard.frontImagePath,
+        child: Image(
+          image: showBack ? postcard.getBackImageSource() : postcard.getFrontImageSource(),
           key: ValueKey(
             showBack ? 'postcard-back-image' : 'postcard-front-image',
           ),
