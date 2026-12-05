@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:postkeeper/data/repositories/mock.dart';
+import 'package:postkeeper/enums.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/ui/postcard_edit_view/postcard_edit_view.dart';
 
@@ -33,6 +34,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(model.orientation, postcard.orientation);
+    await tester.tap(find.byKey(const ValueKey('postcard-edit-orientation')));
+    await tester.pumpAndSettle();
+    expect(model.orientation, postcard.orientation == PostcardOrientation.landscape
+        ? PostcardOrientation.portrait : PostcardOrientation.landscape);
     await tester.tap(find.byKey(const ValueKey('postcard-edit-gallery')));
     await tester.pumpAndSettle();
     expect(model.frontImage, bytes);
@@ -67,6 +73,13 @@ void main() {
     );
     expect(model.backImage, bytes);
     expect(model.importingImage, isFalse);
+    await tester.tap(find.byKey(const ValueKey('postcard-edit-remove-image')));
+    await tester.pumpAndSettle();
+    expect(model.backImage, isNull);
+    expect(model.hasImage(true), isFalse);
+    expect(model.hasImage(false), isTrue);
+    expect(find.byKey(const ValueKey('postcard-edit-empty-image')), findsOneWidget);
+    expect(find.byKey(const ValueKey('postcard-edit-remove-image')), findsNothing);
     await tester.pumpWidget(const SizedBox());
     model.dispose();
   });

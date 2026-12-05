@@ -61,6 +61,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get locationPickerNoResults => '沒有符合的地點';
 
   @override
+  String get postcardEditLandscape => '橫式';
+
+  @override
+  String get postcardEditPortrait => '直式';
+
+  @override
+  String get postcardEditSwitchPortrait => '切換為直式';
+
+  @override
+  String get postcardEditSwitchLandscape => '切換為橫式';
+
+  @override
+  String get postcardEditRemoveImage => '移除圖片';
+
+  @override
   String get postcardEditImagesTitle => '明信片圖片';
 
   @override

@@ -11,6 +11,9 @@ class PostcardEditImages extends StatelessWidget {
     super.key,
     required this.postcard,
     required this.orientation,
+    required this.onToggleOrientation,
+    required this.hasImage,
+    required this.onRemoveImage,
     required this.showBack,
     required this.onSideSelected,
     required this.image,
@@ -20,6 +23,9 @@ class PostcardEditImages extends StatelessWidget {
   });
 
   final PostcardOrientation orientation;
+  final VoidCallback onToggleOrientation;
+  final bool hasImage;
+  final VoidCallback onRemoveImage;
   final Uint8List? image;
   final bool importing;
   final VoidCallback onCamera;
@@ -30,12 +36,12 @@ class PostcardEditImages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imagePath = showBack
-        ? postcard?.backImagePath
-        : postcard?.frontImagePath;
-    final hasImage = imagePath?.isNotEmpty == true;
-    final imageSource = hasImage
-        ? (showBack ? postcard!.getBackImageSource() : postcard!.getFrontImageSource())
+    final imageSource = image != null
+        ? MemoryImage(image!)
+        : hasImage
+        ? (showBack
+              ? postcard!.getBackImageSource()
+              : postcard!.getFrontImageSource())
         : showBack
         ? Postcard.getDefaultBackImageSource(orientation)
         : Postcard.getDefaultFrontImageSource(orientation);
@@ -48,13 +54,24 @@ class PostcardEditImages extends StatelessWidget {
         ),
         Flexible(
           flex: 2,
-          child: Align(
-            alignment: Alignment.bottomRight,
-            child: Image.asset(
-              'assets/illustrations/illustration-tiger-camera.png',
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              PostcardOrientationSelector(
+                orientation: orientation,
+                onToggle: onToggleOrientation,
+              ),
+              Flexible(
+                child: Align(
+                  alignment: Alignment.bottomRight,
+                  child: Image.asset(
+                    'assets/illustrations/illustration-tiger-camera.png',
+                    fit: BoxFit.contain,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -72,17 +89,17 @@ class PostcardEditImages extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.all(sectionSpacing),
-                    child: image != null
-                        ? Image.memory(
-                            image!,
-                            key: ValueKey(
-                              showBack
-                                  ? 'postcard-edit-back-image'
-                                  : 'postcard-edit-front-image',
-                            ),
-                            fit: BoxFit.contain,
-                          )
-                        : Image(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColorFiltered(
+                          colorFilter: ColorFilter.mode(
+                            hasImage
+                                ? Colors.transparent
+                                : Colors.white.withValues(alpha: 0.45),
+                            BlendMode.srcATop,
+                          ),
+                          child: Image(
                             image: imageSource,
                             key: ValueKey(
                               hasImage
@@ -93,6 +110,21 @@ class PostcardEditImages extends StatelessWidget {
                             ),
                             fit: BoxFit.contain,
                           ),
+                        ),
+                        if (hasImage)
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: IconButton.filled(
+                              key: const ValueKey('postcard-edit-remove-image'),
+                              tooltip: AppLocalizations.of(context)
+                                  .postcardEditRemoveImage,
+                              onPressed: importing ? null : onRemoveImage,
+                              icon: const Icon(Icons.close),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 PostcardEditImportActions(
@@ -104,6 +136,37 @@ class PostcardEditImages extends StatelessWidget {
           ),
         ),
         Spacer(flex: 1),
+      ],
+    );
+  }
+}
+
+class PostcardOrientationSelector extends StatelessWidget {
+  const PostcardOrientationSelector({
+    super.key,
+    required this.orientation,
+    required this.onToggle,
+  });
+
+  final PostcardOrientation orientation;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final landscape = orientation == PostcardOrientation.landscape;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: const ValueKey('postcard-edit-orientation'),
+          tooltip: landscape
+              ? l10n.postcardEditSwitchPortrait
+              : l10n.postcardEditSwitchLandscape,
+          onPressed: onToggle,
+          icon: Icon(landscape ? Icons.crop_landscape : Icons.crop_portrait),
+        ),
+        Text(landscape ? l10n.postcardEditLandscape : l10n.postcardEditPortrait),
       ],
     );
   }

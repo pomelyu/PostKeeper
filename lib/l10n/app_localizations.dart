@@ -205,6 +205,36 @@ abstract class AppLocalizations {
   /// **'No matching locations'**
   String get locationPickerNoResults;
 
+  /// No description provided for @postcardEditLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get postcardEditLandscape;
+
+  /// No description provided for @postcardEditPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get postcardEditPortrait;
+
+  /// No description provided for @postcardEditSwitchPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to portrait'**
+  String get postcardEditSwitchPortrait;
+
+  /// No description provided for @postcardEditSwitchLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to landscape'**
+  String get postcardEditSwitchLandscape;
+
+  /// No description provided for @postcardEditRemoveImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove image'**
+  String get postcardEditRemoveImage;
+
   /// No description provided for @postcardEditImagesTitle.
   ///
   /// In en, this message translates to:

@@ -47,8 +47,32 @@ class PostcardEditViewModel extends ChangeNotifier {
        sendTo = postcard?.sendTo;
 
   final Future<XFile?> Function(ImageSource) pickImage;
+  PostcardOrientation? _orientation;
   PostcardOrientation get orientation =>
-      postcard?.orientation ?? PostcardOrientation.landscape;
+      _orientation ?? postcard?.orientation ?? PostcardOrientation.landscape;
+
+  void toggleOrientation() {
+    _orientation = orientation == PostcardOrientation.landscape
+        ? PostcardOrientation.portrait
+        : PostcardOrientation.landscape;
+    notifyListeners();
+  }
+
+  bool? _frontRemoved;
+  bool? _backRemoved;
+  bool isImageRemoved(bool back) =>
+      (back ? _backRemoved : _frontRemoved) == true;
+
+  void removeImage({required bool back}) {
+    if (back) {
+      backImage = null;
+      _backRemoved = true;
+    } else {
+      frontImage = null;
+      _frontRemoved = true;
+    }
+    notifyListeners();
+  }
 
   Uint8List? frontImage;
   Uint8List? backImage;
@@ -56,8 +80,9 @@ class PostcardEditViewModel extends ChangeNotifier {
 
   bool hasImage(bool back) =>
       (back ? backImage : frontImage) != null ||
-      (back ? postcard?.backImagePath : postcard?.frontImagePath)?.isNotEmpty ==
-          true;
+      (!isImageRemoved(back) &&
+          (back ? postcard?.backImagePath : postcard?.frontImagePath)?.isNotEmpty ==
+              true);
 
   void setImportingImage(bool value) {
     importingImage = value;
@@ -252,6 +277,9 @@ class PostcardEditView extends StatelessWidget {
                     : PostcardEditImages(
                         postcard: viewModel.postcard,
                         orientation: viewModel.orientation,
+                        onToggleOrientation: viewModel.toggleOrientation,
+                        hasImage: viewModel.hasImage(viewModel.showBack),
+                        onRemoveImage: () => viewModel.removeImage(back: viewModel.showBack),
                         showBack: viewModel.showBack,
                         onSideSelected: viewModel.selectSide,
                         image: viewModel.showBack

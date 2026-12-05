@@ -62,6 +62,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPickerNoResults => 'No matching locations';
 
   @override
+  String get postcardEditLandscape => 'Landscape';
+
+  @override
+  String get postcardEditPortrait => 'Portrait';
+
+  @override
+  String get postcardEditSwitchPortrait => 'Switch to portrait';
+
+  @override
+  String get postcardEditSwitchLandscape => 'Switch to landscape';
+
+  @override
+  String get postcardEditRemoveImage => 'Remove image';
+
+  @override
   String get postcardEditImagesTitle => 'Postcard Images';
 
   @override
