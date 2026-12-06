@@ -28,6 +28,7 @@ PostKeeper 是一個明信片收藏的手機應用。明信片由使用者拍照
 - ContactView: 顯示聯絡人資訊，可編輯名稱和對應的地址列表
 - LocationPickerView: 搜尋並選擇地圖上的位置
 - LocationListView: 顯示所有的地點
+- ImageEditView: 編輯選取的明信片影像
 
 詳細的頁面功能參見`docs/views.md`
 
@@ -39,6 +40,8 @@ PostKeeper 是一個明信片收藏的手機應用。明信片由使用者拍照
 - 「編輯」或是「新增」地址的進入 LocationPickerView
 - PostcardEditView 按下「返回」或是「儲存」回到進入前的頁面
 - 所有次要頁面按下「返回」回到進入前的頁面
+- 在 PostcardEditView，點選已經新增的圖片或是新增的圖片開啟後，進入 ImageEditView
+- ImageEditView 按下「返回」或是「儲存」回到 PostcardEditView
 
 # 資料夾與程式架構
 ```bash
