@@ -4,6 +4,7 @@ import 'package:postkeeper/data/models/postcard.dart';
 import 'package:postkeeper/enums.dart';
 import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/ui/core/layout.dart';
+import 'package:postkeeper/ui/core/utils.dart';
 import 'package:postkeeper/ui/style.dart';
 
 import './postcard_envelope.dart';
@@ -87,14 +88,7 @@ class PostcardSummary extends StatelessWidget {
     } else {
       throw ArgumentError.value(type, 'type', 'Invalid postcard type');
     }
-    final String title;
-    if (card.title == null) {
-      title =
-          'From ${card.sendFrom.name}'
-          'To ${card.sendTo.name}';
-    } else {
-      title = card.title!;
-    }
+    final title = getPostcardTitle(card);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

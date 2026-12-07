@@ -7,6 +7,7 @@ import 'package:postkeeper/l10n/app_localizations.dart';
 import 'package:postkeeper/router.dart';
 import 'package:postkeeper/ui/core/layout.dart';
 import 'package:postkeeper/ui/core/secondary_view_layout.dart';
+import 'package:postkeeper/ui/core/utils.dart';
 
 import 'postcard_actions.dart';
 import 'postcard_image.dart';
@@ -86,9 +87,7 @@ class PostcardView extends StatelessWidget {
       builder: (context, _) {
         final postcard = viewModel.postcard;
         return SecondaryViewLayout(
-          title: postcard.title?.trim().isNotEmpty == true
-              ? postcard.title!
-              : l10n.postcardTitle,
+          title: getPostcardTitle(postcard),
           child: Column(
             children: [
               PostcardActions(
